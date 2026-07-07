@@ -12,8 +12,14 @@ export default function LandingPage() {
         The AI nerve center for the FIFA World Cup 2026 Final at MetLife Stadium — dynamic crowd
         management, smart indoor navigation, real-time decision support and multilingual assistance.
       </p>
+      <a
+        href="/ops"
+        className="rounded-lg bg-zinc-950 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+      >
+        Open Ops Command Center
+      </a>
       <p className="max-w-xl text-sm text-zinc-600">
-        Fan Companion, Ops Command Center and Volunteer Hub arrive in the next milestones.
+        Fan Companion and Volunteer Hub arrive in the next milestones.
       </p>
     </main>
   );

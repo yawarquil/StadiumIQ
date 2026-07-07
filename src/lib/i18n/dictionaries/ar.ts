@@ -273,6 +273,9 @@ export const ar: Dictionary = {
     overCapacity: "{zone} عند {pct}٪ من السعة",
     newAlert: "تنبيه جديد",
     ackAll: "الإقرار بالكل",
+    mitOpenGate: "افتحوا {gate} لاستيعاب التدفق ووجّهوا الجماهير عبر {concourse}.",
+    mitCrossRoute: "وجّهوا الجماهير نحو {concourse} وأوقفوا الإعلانات غير الضرورية مؤقتًا.",
+    mitStagger: "نظّموا الخروج على دفعات حسب أقسام المدرجات وأبقوا {zone} حتى يتحسن التدفق.",
   },
   announcements: {
     feedTitle: "الإعلانات",

@@ -279,6 +279,11 @@ export const de: Dictionary = {
     overCapacity: "{zone} bei {pct}% Auslastung",
     newAlert: "Neue Warnung",
     ackAll: "Alle bestätigen",
+    mitOpenGate: "Öffnen Sie {gate} zur Entlastung und leiten Sie Fans über {concourse} um.",
+    mitCrossRoute:
+      "Leiten Sie Fans zum {concourse} und halten Sie nicht dringende Durchsagen zurück.",
+    mitStagger:
+      "Staffeln Sie den Auslass blockweise und halten Sie {zone} zurück, bis sich der Fluss entspannt.",
   },
   announcements: {
     feedTitle: "Durchsagen",

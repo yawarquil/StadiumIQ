@@ -278,6 +278,9 @@ export const pt: Dictionary = {
     overCapacity: "{zone} com {pct}% de capacidade",
     newAlert: "Novo alerta",
     ackAll: "Confirmar todos",
+    mitOpenGate: "Abra {gate} para desafogar e direcione o público via {concourse}.",
+    mitCrossRoute: "Direcione o público para {concourse} e segure os anúncios não essenciais.",
+    mitStagger: "Escalone a saída por blocos de setores e segure {zone} até o fluxo melhorar.",
   },
   announcements: {
     feedTitle: "Comunicados",

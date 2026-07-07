@@ -1,14 +1,67 @@
 @import "tailwindcss";
 
-body {
-  background: #ffffff;
-  color: #18181b;
+/* Typography: Archivo (self-hosted via next/font) with Noto Sans Arabic
+   picked up automatically for Arabic glyphs; instrument-style monospace for
+   telemetry digits. */
+@theme inline {
+  --font-sans: var(--font-archivo), var(--font-noto-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
 }
 
-/* Visible focus indicator for every interactive element (WCAG 2.4.7). */
+/* StadiumIQ palette. Dark "control room" register for Ops; light concourse
+   register for fan surfaces. Shared ink + pitch green tie the two together.
+   All text pairings meet WCAG AA 4.5:1 (see ACCESSIBILITY.md). */
+@theme {
+  --color-ink: #0b1220;
+  --color-ink-soft: #1c2942;
+  --color-surface: #111a2e;
+  --color-surface-raised: #16213a;
+  --color-edge: #263657;
+  --color-cloud: #e8edf7;
+  --color-cloud-muted: #9fb0cd;
+  --color-live: #22d3ee;
+  --color-pitch: #0e7a4e;
+  --color-gold: #eab308;
+  --color-alert: #f87171;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+}
+
+/* Visible focus indicator everywhere (WCAG 2.4.7). */
 :focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid #2563eb;
   outline-offset: 2px;
+}
+
+/* Higher-visibility focus ring on the dark ops register. */
+.theme-ops :focus-visible {
+  outline-color: #67e8f9;
+}
+
+/* SVG map zones: focus is drawn on the shape itself. */
+.zone-shape:focus-visible {
+  outline: none;
+}
+.zone-shape:focus-visible .zone-fill {
+  stroke: #67e8f9;
+  stroke-width: 3px;
+}
+
+/* Live pulse dot — disabled under reduced motion below. */
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.live-dot {
+  animation: live-pulse 2s ease-in-out infinite;
 }
 
 /* Honor reduced-motion preferences globally (WCAG 2.3.3). */

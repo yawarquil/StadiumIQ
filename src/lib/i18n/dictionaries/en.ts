@@ -277,6 +277,9 @@ export const en = {
     overCapacity: "{zone} at {pct}% capacity",
     newAlert: "New alert",
     ackAll: "Acknowledge all",
+    mitOpenGate: "Open {gate} for overflow and route fans via the {concourse}.",
+    mitCrossRoute: "Guide fans toward the {concourse} and hold non-essential announcements.",
+    mitStagger: "Stagger egress by section block and hold {zone} until flow eases.",
   },
   announcements: {
     feedTitle: "Announcements",

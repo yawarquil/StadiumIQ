@@ -170,6 +170,11 @@ export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = buildZones();
 
 export const ZONE_IDS: readonly ZoneId[] = [...GATE_IDS, ...CONCOURSE_IDS, ...BOWL_IDS];
 
+/** Type guard for zone ids arriving over the wire. */
+export function isZoneId(value: string): value is ZoneId {
+  return (ZONE_IDS as readonly string[]).includes(value);
+}
+
 // ---------------------------------------------------------------------------
 // Concessions (24 stands — six archetypes per concourse quadrant)
 // ---------------------------------------------------------------------------
