@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+body {
+  background: #ffffff;
+  color: #18181b;
+}
+
+/* Visible focus indicator for every interactive element (WCAG 2.4.7). */
+:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* Honor reduced-motion preferences globally (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
