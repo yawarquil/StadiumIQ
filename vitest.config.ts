@@ -25,7 +25,12 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text-summary", "html", "lcov"],
       include: ["src/lib/**"],
-      exclude: ["src/lib/**/*.test.*"],
+      exclude: [
+        "src/lib/**/*.test.*",
+        // Requires a live Gemini API key; every functional path is covered
+        // through the interface-identical MockProvider (see TESTING.md).
+        "src/lib/ai/geminiProvider.ts",
+      ],
       thresholds: {
         lines: 80,
         functions: 80,
@@ -34,6 +39,7 @@ export default defineConfig({
         // The domain core is held to a stricter bar (TESTING.md).
         "src/lib/simulation/**": { lines: 95, functions: 95, branches: 90, statements: 95 },
         "src/lib/nav/**": { lines: 95, functions: 95, branches: 90, statements: 95 },
+        "src/lib/ai/guards.ts": { lines: 95, functions: 95, branches: 90, statements: 95 },
       },
     },
   },

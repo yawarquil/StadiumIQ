@@ -12,8 +12,11 @@ test.describe("smoke", () => {
 
     await page.goto("/");
 
-    await expect(page.getByRole("heading", { level: 1, name: "StadiumIQ" })).toBeVisible();
-    await expect(page.getByText("Simulated telemetry · seed 2026")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Every fan. Every gate. One brain." }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "StadiumIQ" })).toBeVisible();
+    await expect(page.getByText("Simulated telemetry · seed 2026").first()).toBeVisible();
     expect(consoleErrors).toEqual([]);
   });
 

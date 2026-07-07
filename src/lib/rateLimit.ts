@@ -1,0 +1,89 @@
+/**
+ * Token-bucket rate limiter (in-memory, per key).
+ *
+ * Used for /api/ai/* (10 requests/min per session) and the login route
+ * (5 attempts/min per IP). Clock is injectable for deterministic tests.
+ * Production note (SECURITY.md): swap the in-memory store for Redis when
+ * running multiple instances.
+ */
+
+export interface RateLimiterOptions {
+  /** Bucket size — the largest allowed burst. */
+  readonly capacity: number;
+  /** Tokens restored per minute. */
+  readonly refillPerMinute: number;
+  readonly now?: () => number;
+}
+
+export interface RateCheck {
+  readonly allowed: boolean;
+  /** Seconds to wait before the next request would succeed (0 when allowed). */
+  readonly retryAfterSeconds: number;
+  readonly remaining: number;
+}
+
+export interface RateLimiter {
+  check(key: string): RateCheck;
+}
+
+export function createRateLimiter(options: RateLimiterOptions): RateLimiter {
+  const now = options.now ?? Date.now;
+  const buckets = new Map<string, { tokens: number; lastRefillMs: number }>();
+
+  return {
+    check(key) {
+      const timestamp = now();
+      const bucket = buckets.get(key) ?? {
+        tokens: options.capacity,
+        lastRefillMs: timestamp,
+      };
+
+      const elapsedMs = Math.max(0, timestamp - bucket.lastRefillMs);
+      const refilled = (elapsedMs / 60_000) * options.refillPerMinute;
+      bucket.tokens = Math.min(options.capacity, bucket.tokens + refilled);
+      bucket.lastRefillMs = timestamp;
+
+      if (bucket.tokens >= 1) {
+        bucket.tokens -= 1;
+        buckets.set(key, bucket);
+        return { allowed: true, retryAfterSeconds: 0, remaining: Math.floor(bucket.tokens) };
+      }
+
+      buckets.set(key, bucket);
+      const deficit = 1 - bucket.tokens;
+      const retryAfterSeconds = Math.ceil((deficit / options.refillPerMinute) * 60);
+      return { allowed: false, retryAfterSeconds, remaining: 0 };
+    },
+  };
+}
+
+/** Spec limits for the AI endpoints: 10 requests/min per session. */
+export const AI_RATE_LIMIT: Omit<RateLimiterOptions, "now"> = {
+  capacity: 10,
+  refillPerMinute: 10,
+};
+
+/** Spec limits for login: 5 attempts/min per IP. */
+export const LOGIN_RATE_LIMIT: Omit<RateLimiterOptions, "now"> = {
+  capacity: 5,
+  refillPerMinute: 5,
+};
+
+interface LimiterGlobal {
+  __stadiumiqAiLimiter?: RateLimiter;
+  __stadiumiqLoginLimiter?: RateLimiter;
+}
+
+/** Process-wide limiter for /api/ai/*. */
+export function getAiRateLimiter(): RateLimiter {
+  const store = globalThis as LimiterGlobal;
+  store.__stadiumiqAiLimiter ??= createRateLimiter(AI_RATE_LIMIT);
+  return store.__stadiumiqAiLimiter;
+}
+
+/** Process-wide limiter for the login endpoint. */
+export function getLoginRateLimiter(): RateLimiter {
+  const store = globalThis as LimiterGlobal;
+  store.__stadiumiqLoginLimiter ??= createRateLimiter(LOGIN_RATE_LIMIT);
+  return store.__stadiumiqLoginLimiter;
+}
