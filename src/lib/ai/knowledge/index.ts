@@ -1,0 +1,43 @@
+import { LOCALES, type Locale } from "@/lib/i18n/types";
+import { KB_ENTRIES_EN, type KbCategory } from "./entries";
+import { KB_TRANSLATIONS } from "./translations";
+
+/**
+ * Composed stadium knowledge base: English source entries merged with the
+ * five translated locales. Composition fails fast at module load if any
+ * entry is missing a translation, and knowledge.test.ts asserts integrity of
+ * every entry × locale.
+ */
+
+export interface KnowledgeEntry {
+  readonly id: string;
+  readonly category: KbCategory;
+  /** Localized intent keywords for the offline mock router, per locale. */
+  readonly keywords: Readonly<Record<Locale, readonly string[]>>;
+  /** Localized fan-facing answer, per locale. */
+  readonly answer: Readonly<Record<Locale, string>>;
+}
+
+function composeEntries(): readonly KnowledgeEntry[] {
+  return KB_ENTRIES_EN.map((base) => {
+    const translations = KB_TRANSLATIONS[base.id];
+    if (!translations) {
+      throw new Error(`knowledge base: entry ${base.id} has no translations`);
+    }
+    const keywords = { en: base.keywords } as Record<Locale, readonly string[]>;
+    const answer = { en: base.answerEn } as Record<Locale, string>;
+    for (const locale of LOCALES) {
+      if (locale === "en") continue;
+      const translation = translations[locale];
+      keywords[locale] = translation.keywords;
+      answer[locale] = translation.answer;
+    }
+    return { id: base.id, category: base.category, keywords, answer };
+  });
+}
+
+export const KNOWLEDGE_BASE: readonly KnowledgeEntry[] = composeEntries();
+
+export function getKnowledgeEntry(id: string): KnowledgeEntry | undefined {
+  return KNOWLEDGE_BASE.find((entry) => entry.id === id);
+}

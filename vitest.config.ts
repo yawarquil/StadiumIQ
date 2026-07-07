@@ -31,6 +31,9 @@ export default defineConfig({
         functions: 80,
         branches: 80,
         statements: 80,
+        // The domain core is held to a stricter bar (TESTING.md).
+        "src/lib/simulation/**": { lines: 95, functions: 95, branches: 90, statements: 95 },
+        "src/lib/nav/**": { lines: 95, functions: 95, branches: 90, statements: 95 },
       },
     },
   },

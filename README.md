@@ -20,15 +20,15 @@ variables (`GEMINI_API_KEY`, `AUTH_SECRET`).
 
 ## Scripts
 
-| Script | Purpose |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` / `start` | Production build / serve |
-| `npm run lint` | ESLint (typescript-eslint strict-type-checked, zero warnings allowed) |
-| `npm run typecheck` | `tsc --noEmit` (strict + `noUncheckedIndexedAccess`) |
-| `npm run test` / `test:coverage` | Vitest unit + component tests (coverage thresholds enforced) |
-| `npm run test:e2e` | Playwright e2e + axe-core accessibility scans |
-| `npm run verify` | The milestone gate: lint → typecheck → coverage tests → build |
+| Script                           | Purpose                                                               |
+| -------------------------------- | --------------------------------------------------------------------- |
+| `npm run dev`                    | Development server                                                    |
+| `npm run build` / `start`        | Production build / serve                                              |
+| `npm run lint`                   | ESLint (typescript-eslint strict-type-checked, zero warnings allowed) |
+| `npm run typecheck`              | `tsc --noEmit` (strict + `noUncheckedIndexedAccess`)                  |
+| `npm run test` / `test:coverage` | Vitest unit + component tests (coverage thresholds enforced)          |
+| `npm run test:e2e`               | Playwright e2e + axe-core accessibility scans                         |
+| `npm run verify`                 | The milestone gate: lint → typecheck → coverage tests → build         |
 
 ## Honesty labels
 

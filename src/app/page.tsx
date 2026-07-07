@@ -10,8 +10,7 @@ export default function LandingPage() {
       <h1 className="text-5xl font-bold tracking-tight text-zinc-950">StadiumIQ</h1>
       <p className="max-w-xl text-lg leading-8 text-zinc-700">
         The AI nerve center for the FIFA World Cup 2026 Final at MetLife Stadium — dynamic crowd
-        management, smart indoor navigation, real-time decision support and multilingual
-        assistance.
+        management, smart indoor navigation, real-time decision support and multilingual assistance.
       </p>
       <p className="max-w-xl text-sm text-zinc-600">
         Fan Companion, Ops Command Center and Volunteer Hub arrive in the next milestones.
