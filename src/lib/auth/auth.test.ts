@@ -89,3 +89,42 @@ describe("decideAccess (RBAC matrix)", () => {
     expect(decideAccess("/api/ai/ask-ops", null)).toBe("login-redirect");
   });
 });
+
+describe("requireRole (route-level guard)", () => {
+  async function requestWithSession(role: "staff" | "volunteer" | null): Promise<Request> {
+    const headers = new Headers();
+    if (role !== null) {
+      const token = await createSessionToken({ email: "x@y.z", role, name: "T" });
+      headers.set("cookie", `siq_session=${token}`);
+    }
+    return new Request("http://localhost/api/ai/ask-ops", { method: "POST", headers });
+  }
+
+  it("passes a matching role through with the session", async () => {
+    const { requireRole } = await import("./guard");
+    const result = await requireRole(await requestWithSession("staff"), ["staff"]);
+    expect(result.denied).toBeNull();
+    expect(result.session?.role).toBe("staff");
+  });
+
+  it("returns 401 without a session and 403 for the wrong role", async () => {
+    const { requireRole } = await import("./guard");
+    const anonymous = await requireRole(await requestWithSession(null), ["staff"]);
+    expect(anonymous.denied?.status).toBe(401);
+
+    const wrongRole = await requireRole(await requestWithSession("volunteer"), ["staff"]);
+    expect(wrongRole.denied?.status).toBe(403);
+  });
+});
+
+describe("session cookie attributes", () => {
+  it("sets httpOnly lax with an expiry, and clears with Max-Age=0", async () => {
+    const { sessionCookie, clearSessionCookie } = await import("./session");
+    const cookie = sessionCookie("tok");
+    expect(cookie).toContain("siq_session=tok");
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).toContain("SameSite=Lax");
+    expect(cookie).toContain("Max-Age=28800");
+    expect(clearSessionCookie()).toContain("Max-Age=0");
+  });
+});
