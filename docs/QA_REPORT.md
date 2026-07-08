@@ -25,7 +25,7 @@
 - Every component file ≤200 lines (verified by sweep); every exported function carries JSDoc; 0 TODO/FIXME/HACK markers in `src`, `e2e`, `scripts`.
 - All 6 remaining `eslint-disable` directives carry inline `-- reason` justifications (sweep: `grep -rn "eslint-disable" src`).
 - Remaining `as` casts are all guard-narrowed (`zone.kind === "gate"` before `as GateId` in `src/lib/ai/mitigation.ts:104`), regex-bounded (`[a-h]` before building a `GateId` in `src/lib/ai/mockProvider.ts:86`, re-validated against `GATE_IDS` at the tool boundary in `src/lib/ai/tools.ts:43`), or the standard `globalThis` singleton pattern.
-- 5 ADRs recording every stack deviation (`docs/adr/0001`–`0005`); conventional commits per milestone.
+- 9 ADRs recording every stack + architecture decision (`docs/adr/0001`–`0009`); conventional commits per milestone.
 
 **Round 1 weakest findings → all fixed**
 

@@ -50,4 +50,4 @@ The AI layer uses a uniform `Result<T>` type (`{ ok: true, value } | { ok: false
 
 ## Key decisions
 
-Recorded as ADRs in [`docs/adr/`](adr/): seeded simulation over live APIs, SSE over WebSockets, mock-first LLM provider, SVG map over canvas, and RBAC enforced in both middleware and routes.
+Recorded as ADRs in [`docs/adr/`](adr/): seeded simulation over live APIs, SSE over WebSockets, mock-first LLM provider, SVG map over canvas, RBAC enforced in both middleware and routes, layered module boundaries (app → features → components → lib), a uniform API request/response contract, zod as the single validation seam, and the parity-tested i18n key-tree.
