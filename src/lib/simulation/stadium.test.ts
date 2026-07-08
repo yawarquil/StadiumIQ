@@ -9,6 +9,7 @@ import {
   ZONES,
   concessionById,
   sectionById,
+  isGateId,
 } from "./stadium";
 
 describe("stadium model", () => {
@@ -92,5 +93,16 @@ describe("stadium model", () => {
       expect(SEAT_SECTIONS.filter((section) => section.bowl === bowl)).toHaveLength(4);
     }
     expect(new Set(SEAT_SECTIONS.map((section) => section.id)).size).toBe(16);
+  });
+});
+
+describe("isGateId", () => {
+  it("accepts gates and rejects non-gate zones and junk", () => {
+    expect(isGateId("gate-c")).toBe(true);
+    expect(isGateId("gate-h")).toBe(true);
+    expect(isGateId("concourse-e")).toBe(false); // a valid ZoneId but NOT a gate
+    expect(isGateId("bowl-n")).toBe(false);
+    expect(isGateId("gate-z")).toBe(false);
+    expect(isGateId("")).toBe(false);
   });
 });

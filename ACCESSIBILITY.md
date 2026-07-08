@@ -16,7 +16,7 @@ StadiumIQ substantially conforms to WCAG 2.2 AA. Automated auditing (axe-core, z
 | 1.4.3          | Contrast (Minimum)          | Palette tuned to ≥4.5:1 for text; the fan accent green was darkened to `#0d6b45` specifically to pass axe contrast on white                                                               |
 | 1.4.10 / 1.4.4 | Reflow / Resize             | Responsive layout survives 200% zoom; scrollable regions (queue board, data table) are keyboard-focusable with `role="region"` + label                                                    |
 | 2.1.1          | Keyboard                    | Everything operable by keyboard, including the SVG map: each zone is a `role="button"` `tabindex="0"` element activated by Enter/Space                                                    |
-| 2.4.1          | Bypass Blocks               | Skip-to-content link as the first focusable element in the layout                                                                                                                         |
+| 2.4.1          | Bypass Blocks               | Skip-to-content link as the first focusable element — localized into all six languages like every other control (`src/components/SkipLink.tsx`)                                                                                                                         |
 | 2.4.7          | Focus Visible               | Global 3px focus ring; a higher-visibility cyan ring on the dark ops register; the SVG map draws focus on the zone shape itself                                                           |
 | 2.5.5          | Target Size                 | Interactive controls are ≥44px (`min-h-11`)                                                                                                                                               |
 | 2.3.3          | Animation from Interactions | `prefers-reduced-motion` disables the live-pulse and all transitions globally (`src/app/globals.css`)                                                                                     |
@@ -45,6 +45,10 @@ StadiumIQ substantially conforms to WCAG 2.2 AA. Automated auditing (axe-core, z
 ## RTL (Arabic)
 
 Switching to العربية sets `dir="rtl"` on `<html>` and the entire layout mirrors via CSS **logical properties** (`ms-*`/`me-*`, `ps-*`/`pe-*`, `start-*`/`end-*`) rather than physical left/right — so padding, alignment, nav order, chat bubble sides, and the demo button all flip correctly. Directional icons (send arrow, "arrived" chevron) are mirrored with `rtl:-scale-x-100`. Arabic glyphs render via Noto Sans Arabic (loaded through `next/font`, unicode-range gated so it costs nothing until Arabic is shown). See `docs/screenshots/03-assistant-ar.png`.
+
+## Error surfaces are first-class citizens
+
+The 404 page and the app-level error boundary are localized, landmarked (`<main id="main">`), and reachable by the same skip link as every other page — an Arabic-speaking fan who mistypes a URL gets الصفحة غير موجودة with a route home, not a bare English stack screen (`src/app/not-found.tsx`, `src/app/error.tsx`).
 
 ## Verify by hand
 

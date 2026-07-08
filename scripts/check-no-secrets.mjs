@@ -1,7 +1,8 @@
 // Security guard: assert the client bundle contains no server secret.
 // Run after `next build`. Greps every client chunk for the demo AUTH_SECRET
-// fallback and any GEMINI_API_KEY value present in the environment. Exits
-// non-zero (failing CI) if a secret ever reaches the browser bundle.
+// fallback plus any real AUTH_SECRET / GEMINI_API_KEY values present in the
+// environment. Exits non-zero (failing CI) if a secret ever reaches the
+// browser bundle.
 //
 // Usage: node scripts/check-no-secrets.mjs
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -11,8 +12,10 @@ const STATIC_DIR = ".next/static";
 
 /** Literal needles that must never appear in a client chunk. */
 const forbidden = ["stadiumiq-demo-fallback-secret-not-for-production-2026"];
-const geminiKey = process.env.GEMINI_API_KEY;
-if (geminiKey && geminiKey.length >= 10) forbidden.push(geminiKey);
+for (const name of ["GEMINI_API_KEY", "AUTH_SECRET"]) {
+  const value = process.env[name];
+  if (value && value.length >= 10) forbidden.push(value);
+}
 
 /** Recursively collect .js files under a directory. */
 function jsFiles(dir) {

@@ -10,6 +10,9 @@ import { type Role } from "./users";
 
 export const SESSION_COOKIE_NAME = "siq_session";
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
+/** Pinned issuer/audience: tokens minted elsewhere (even with our key) fail verification. */
+const JWT_ISSUER = "stadiumiq";
+const JWT_AUDIENCE = "stadiumiq-web";
 
 export interface SessionUser {
   readonly email: string;
@@ -30,6 +33,8 @@ export async function createSessionToken(
   return new SignJWT({ role: user.role, name: user.name, post: user.post ?? null })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.email)
+    .setIssuer(JWT_ISSUER)
+    .setAudience(JWT_AUDIENCE)
     .setIssuedAt(now)
     .setExpirationTime(now + expiresIn)
     .sign(secretKey);
@@ -38,7 +43,11 @@ export async function createSessionToken(
 /** Verify a session JWT; null on any failure (invalid, tampered, expired). */
 export async function verifySessionToken(token: string): Promise<SessionUser | null> {
   try {
-    const { payload } = await jwtVerify(token, secretKey, { algorithms: ["HS256"] });
+    const { payload } = await jwtVerify(token, secretKey, {
+      algorithms: ["HS256"],
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
+    });
     if (typeof payload.sub !== "string") return null;
     if (payload.role !== "staff" && payload.role !== "volunteer") return null;
     return {

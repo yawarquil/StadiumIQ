@@ -5,7 +5,7 @@ import { ClipboardList, MapPin } from "lucide-react";
 import { formatMessage } from "@/lib/i18n";
 import { type StoredIncident } from "@/lib/incidents/store";
 import { matchClockAt } from "@/lib/simulation/timeline";
-import { GATE_LETTERS, isZoneId, type GateId } from "@/lib/simulation/stadium";
+import { GATE_LETTERS, isGateId } from "@/lib/simulation/stadium";
 import { useI18n } from "@/features/i18n/LocaleProvider";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
 import { useTelemetryStore } from "@/features/telemetry/store";
@@ -18,7 +18,7 @@ import { IncidentForm } from "@/features/incidents/IncidentForm";
  */
 export function VolunteerHub({ post }: { readonly post: string }) {
   const { dict } = useI18n();
-  const gateId = isZoneId(post) ? (post as GateId) : "gate-c";
+  const gateId = isGateId(post) ? post : "gate-c";
   const gate = useTelemetryStore((state) =>
     state.snapshot?.gates.find((candidate) => candidate.id === gateId),
   );

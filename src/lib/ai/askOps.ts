@@ -22,13 +22,14 @@ export interface AskOpsAnswer {
   readonly chart?: AskOpsChart;
 }
 
+// Accepts the ASCII "%" and the Arabic "٪" percent signs.
 const OVER_PATTERN =
-  /(?:over|above|más de|encima del?|superan?(?: el)?|dépassent|au-dessus de|über|acima de|فوق)\s*(\d{1,3})\s*%|(\d{1,3})\s*%\s*(?:or more|\+)/i;
-const COMPARE_PATTERN = /compar|versus|\bvs\b|مقارنة/i;
+  /(?:over|above|más de|encima del?|superan?(?: el)?|dépassent|au-dessus de|über|acima de|فوق)\s*(\d{1,3})\s*[%٪]|(\d{1,3})\s*[%٪]\s*(?:or more|\+)/i;
+const COMPARE_PATTERN = /compar|vergleich|versus|\bvs\b|مقارنة|قارن/i;
 const CONCESSION_PATTERN = /concession|food|stand|puesto|comida|barraca|imbiss|stand|أكشاك|طعام/i;
 const BUSIEST_PATTERN =
   /busiest|most crowded|más concurrid|plus fréquent|am vollsten|mais cheio|الأكثر ازدحام/i;
-const INCIDENT_PATTERN = /incident|ocorrênc|vorfall|بلاغ|incidente?s?/i;
+const INCIDENT_PATTERN = /incident|incidencia|ocorrênc|vorf[aä]ll|بلاغ/i;
 const QUEUE_PATTERN = /queue|gate|wait|fila|puerta|porte|attente|tor|schlange|portão|طابور|بوابة/i;
 
 function zonesFromTool(context: AiToolContext): readonly { id: string; pct: number }[] {

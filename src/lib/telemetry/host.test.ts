@@ -37,6 +37,17 @@ describe("telemetry hub", () => {
     expect(getTelemetryHub()).toBe(getTelemetryHub());
   });
 
+  it("loops back to the pre-match window at day end and caps history at 24 samples", () => {
+    const hub = getTelemetryHub();
+    const start = hub.current().minute; // 120
+    // Drive past SIM_END_MIN (360): the sim restarts its day instead of running off the clock.
+    vi.advanceTimersByTime(LIVE_TICK_MS * (360 - start + 5));
+    expect(hub.current().minute).toBeLessThan(360);
+    expect(hub.current().minute).toBeGreaterThanOrEqual(120);
+    // Rolling history stays bounded no matter how long the process lives.
+    expect(hub.history().length).toBeLessThanOrEqual(24);
+  });
+
   it("keeps a rolling occupancy history sampled every five sim-minutes", () => {
     const hub = getTelemetryHub();
     expect(hub.history()).toHaveLength(1); // start minute is divisible by 5

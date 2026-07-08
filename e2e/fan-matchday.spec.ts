@@ -63,4 +63,19 @@ test.describe("finale demo mode", () => {
     // Score climbs as scripted goals fire.
     await expect(page.getByText(/[1-2]/).first()).toBeVisible();
   });
+
+  test("the second-half Gate C surge triggers the scripted PA broadcast on fan surfaces", async ({
+    page,
+  }) => {
+    // The PA beat lands at the scripted 52' surge — ~47s into the accelerated
+    // demo — so this test deliberately watches most of the arc.
+    test.setTimeout(120_000);
+    await page.goto("/match?demo=finale");
+    await expect(page.getByRole("button", { name: "Stop demo" })).toBeVisible({ timeout: 10_000 });
+
+    const banner = page.getByRole("region", { name: "Stadium announcements" });
+    await expect(banner).toBeVisible({ timeout: 75_000 });
+    await expect(banner.getByText(/Gate C is currently congested/)).toBeVisible();
+    await expect(banner.getByText(/use Gate D/)).toBeVisible();
+  });
 });

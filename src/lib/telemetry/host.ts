@@ -56,6 +56,7 @@ function createHub(): TelemetryHub {
     }
   }, LIVE_TICK_MS);
   // Never block process shutdown on the sim loop.
+  /* v8 ignore next -- false side only exists in browser-typed setInterval (returns a number) */
   if (typeof timer === "object") timer.unref();
 
   return {

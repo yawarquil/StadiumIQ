@@ -69,9 +69,20 @@ export const LOGIN_RATE_LIMIT: Omit<RateLimiterOptions, "now"> = {
   refillPerMinute: 5,
 };
 
+/**
+ * Per-account login ceiling — the second throttle dimension. Looser than the
+ * IP limit (a shared stadium Wi-Fi NAT can legitimately produce several staff
+ * logins per minute) but still far below any useful password-guessing rate.
+ */
+export const ACCOUNT_LOGIN_RATE_LIMIT: Omit<RateLimiterOptions, "now"> = {
+  capacity: 10,
+  refillPerMinute: 10,
+};
+
 interface LimiterGlobal {
   __stadiumiqAiLimiter?: RateLimiter;
   __stadiumiqLoginLimiter?: RateLimiter;
+  __stadiumiqAccountLoginLimiter?: RateLimiter;
 }
 
 /** Process-wide limiter for /api/ai/*. */
@@ -86,4 +97,11 @@ export function getLoginRateLimiter(): RateLimiter {
   const store = globalThis as LimiterGlobal;
   store.__stadiumiqLoginLimiter ??= createRateLimiter(LOGIN_RATE_LIMIT);
   return store.__stadiumiqLoginLimiter;
+}
+
+/** Process-wide per-account login limiter (keyed by normalized email). */
+export function getAccountLoginRateLimiter(): RateLimiter {
+  const store = globalThis as LimiterGlobal;
+  store.__stadiumiqAccountLoginLimiter ??= createRateLimiter(ACCOUNT_LOGIN_RATE_LIMIT);
+  return store.__stadiumiqAccountLoginLimiter;
 }

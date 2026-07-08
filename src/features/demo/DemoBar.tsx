@@ -45,8 +45,7 @@ export function DemoBar() {
       handleRef.current?.stop();
       handleRef.current = null;
     };
-    // Intentionally run once on mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- auto-start reads the URL once on mount; later param changes must not restart the tour
   }, []);
 
   return (

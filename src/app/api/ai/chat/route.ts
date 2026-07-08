@@ -12,6 +12,7 @@ import { env } from "@/lib/env";
 import { LOCALES } from "@/lib/i18n/types";
 import { getAiRateLimiter } from "@/lib/rateLimit";
 import { getTelemetryHub } from "@/lib/telemetry/host";
+import { chunkWords } from "@/lib/ai/chunkText";
 
 export const dynamic = "force-dynamic";
 
@@ -30,15 +31,6 @@ const chatBodySchema = z.strictObject({
     .default([]),
 });
 
-/** Split cached text into chunks so replays stream like live answers. */
-function chunksOf(text: string): string[] {
-  const words = text.split(/(?<=\s)/);
-  const chunks: string[] = [];
-  for (let i = 0; i < words.length; i += 6) {
-    chunks.push(words.slice(i, i + 6).join(""));
-  }
-  return chunks;
-}
 
 /**
  * Streaming concierge chat.
@@ -123,7 +115,7 @@ export async function POST(request: Request): Promise<Response> {
         console.warn(`[ai-cache] ${cached === undefined ? "miss" : "hit"} ${cacheKey}`);
       }
       if (cached !== undefined) {
-        for (const chunk of chunksOf(cached)) {
+        for (const chunk of chunkWords(cached, 6)) {
           send({ type: "chunk", text: chunk });
         }
         send({ type: "done" });

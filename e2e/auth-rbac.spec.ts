@@ -79,3 +79,26 @@ test.describe("auth & RBAC", () => {
     await expect(page.getByText("Assigned post: Gate C")).toBeVisible();
   });
 });
+
+test("login attempts are throttled per IP with Retry-After", async ({ request }) => {
+  // A throwaway identity + dedicated IP: proves the throttle without
+  // polluting the demo accounts other tests sign in with.
+  const statuses: number[] = [];
+  let retryAfter: string | undefined;
+  for (let i = 0; i < 7; i++) {
+    const response = await request.post("/api/auth/login", {
+      data: { email: "bruteforce-probe@example.com", password: `guess-${String(i)}` },
+      headers: { "x-forwarded-for": "203.0.113.99" },
+    });
+    statuses.push(response.status());
+    if (response.status() === 429) {
+      retryAfter = response.headers()["retry-after"];
+      expect((await response.json()) as { error: string }).toMatchObject({
+        error: "rate-limited",
+      });
+      break;
+    }
+  }
+  expect(statuses.at(-1)).toBe(429);
+  expect(Number(retryAfter)).toBeGreaterThan(0);
+});

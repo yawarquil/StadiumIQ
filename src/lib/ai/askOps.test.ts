@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createInitialState, tick } from "@/lib/simulation/engine";
 import { buildSnapshot } from "@/lib/telemetry/snapshot";
 import { HALFTIME_END_MIN } from "@/lib/simulation/timeline";
+import { getDictionary } from "@/lib/i18n";
+import { MOCK_TEMPLATES } from "./mockTemplates";
 import { mockTriage } from "./triage";
 import { buildAskOpsAnswer } from "./askOps";
 import { buildHandover } from "./handover";
@@ -234,5 +236,42 @@ describe("buildHandover — empty window", () => {
     expect(briefing.toMinute).toBe(0);
     expect(briefing.peaks).toHaveLength(0);
     expect(briefing.recommendation.length).toBeGreaterThan(10);
+  });
+});
+
+describe("localized copilot suggestions route to real intents in every language", () => {
+  const locales = ["en", "es", "fr", "ar", "pt", "de"] as const;
+
+  it("suggestion 1 (threshold scan) never falls through to the fallback", () => {
+    for (const locale of locales) {
+      const dict = getDictionary(locale);
+      const result = buildAskOpsAnswer(dict.ops.askSuggestion1, locale, {
+        telemetry: surgeSnapshot,
+      });
+      expect(result.chart, `${locale}: expected a chart for the threshold scan`).toBeDefined();
+    }
+  });
+
+  it("suggestion 2 (east vs west comparison) yields the two-bar chart", () => {
+    for (const locale of locales) {
+      const dict = getDictionary(locale);
+      const result = buildAskOpsAnswer(dict.ops.askSuggestion2, locale, {
+        telemetry: surgeSnapshot,
+      });
+      expect(result.chart?.bars, `${locale}: expected east/west bars`).toHaveLength(2);
+    }
+  });
+
+  it("suggestion 3 (incident log) reports the empty log honestly", () => {
+    for (const locale of locales) {
+      const dict = getDictionary(locale);
+      const templates = MOCK_TEMPLATES[locale];
+      const result = buildAskOpsAnswer(dict.ops.askSuggestion3, locale, {
+        telemetry: surgeSnapshot,
+      });
+      expect(result.answer, `${locale}: expected the incidents-none answer`).toBe(
+        templates.askIncidentsNone,
+      );
+    }
   });
 });

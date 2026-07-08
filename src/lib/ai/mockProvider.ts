@@ -14,6 +14,7 @@ import {
   type Result,
   type StructuredContext,
 } from "./provider";
+import { chunkWords } from "./chunkText";
 
 /**
  * The deterministic, network-free AI brain.
@@ -151,15 +152,6 @@ function respond(context: ChatContext): string {
   return templates.fallback;
 }
 
-/** Split a response into small chunks so streaming behavior matches Gemini. */
-function chunkText(text: string): string[] {
-  const words = text.split(/(?<=\s)/);
-  const chunks: string[] = [];
-  for (let i = 0; i < words.length; i += 4) {
-    chunks.push(words.slice(i, i + 4).join(""));
-  }
-  return chunks;
-}
 
 export const mockProvider: LLMProvider = {
   name: "mock",
@@ -178,7 +170,7 @@ export const mockProvider: LLMProvider = {
 
   // eslint-disable-next-line @typescript-eslint/require-await -- interface parity with the network provider
   async *stream(context: ChatContext): AsyncGenerator<string> {
-    for (const chunk of chunkText(respond(context))) {
+    for (const chunk of chunkWords(respond(context), 4)) {
       yield chunk;
     }
   },

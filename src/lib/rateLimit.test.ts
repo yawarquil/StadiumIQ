@@ -58,3 +58,22 @@ describe("createRateLimiter (token bucket)", () => {
     expect(limiter.check("s").allowed).toBe(false);
   });
 });
+
+describe("process-wide limiter singletons", () => {
+  it("hand back the same instance per scope, and distinct instances across scopes", async () => {
+    const { getAiRateLimiter, getLoginRateLimiter, getAccountLoginRateLimiter } = await import(
+      "./rateLimit"
+    );
+    expect(getAiRateLimiter()).toBe(getAiRateLimiter());
+    expect(getLoginRateLimiter()).toBe(getLoginRateLimiter());
+    expect(getAccountLoginRateLimiter()).toBe(getAccountLoginRateLimiter());
+    expect(getLoginRateLimiter()).not.toBe(getAccountLoginRateLimiter());
+    // The account bucket is the looser dimension (10/min vs 5/min).
+    const account = getAccountLoginRateLimiter();
+    let allowed = 0;
+    for (let i = 0; i < 12; i++) {
+      if (account.check("singleton-probe@example.com").allowed) allowed += 1;
+    }
+    expect(allowed).toBe(10);
+  });
+});

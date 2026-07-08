@@ -21,6 +21,7 @@ export interface KnowledgeEntry {
 function composeEntries(): readonly KnowledgeEntry[] {
   return KB_ENTRIES_EN.map((base) => {
     const translations = KB_TRANSLATIONS[base.id];
+    /* v8 ignore next 3 -- unreachable: knowledge.test.ts proves every entry has all-locale translations */
     if (!translations) {
       throw new Error(`knowledge base: entry ${base.id} has no translations`);
     }

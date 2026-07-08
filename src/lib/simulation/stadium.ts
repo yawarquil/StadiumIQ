@@ -175,6 +175,11 @@ export function isZoneId(value: string): value is ZoneId {
   return (ZONE_IDS as readonly string[]).includes(value);
 }
 
+/** Type guard for gate ids (e.g. the volunteer's assigned post from the JWT). */
+export function isGateId(value: string): value is GateId {
+  return (GATE_IDS as readonly string[]).includes(value);
+}
+
 // ---------------------------------------------------------------------------
 // Concessions (24 stands — six archetypes per concourse quadrant)
 // ---------------------------------------------------------------------------

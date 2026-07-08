@@ -16,10 +16,12 @@ export function AskOpsPanel() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Localized starter prompts — each routes to a distinct copilot intent
+  // (threshold scan, comparison, incident log) in every supported language.
   const suggestions = [
-    "Which gates are trending over 80%?",
-    "Compare concession wait times east vs west",
-    "Any incidents?",
+    dict.ops.askSuggestion1,
+    dict.ops.askSuggestion2,
+    dict.ops.askSuggestion3,
   ];
 
   const ask = async (text: string): Promise<void> => {

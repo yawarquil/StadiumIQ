@@ -15,13 +15,13 @@
 
 ```bash
 npm install
-npm run verify   # lint → typecheck → 291 tests + coverage gates → build → secret scan
+npm run verify   # lint → typecheck → 315 tests + coverage gates → build → secret scan
 npm run dev      # http://localhost:3000
 ```
 
 No environment variables are required: with none set the app boots into **offline Mock-AI mode** (a dismissible banner says so) and every test suite runs without secrets. `.env.example` documents the two optional variables (`GEMINI_API_KEY`, `AUTH_SECRET`).
 
-**The guided tour:** open [`/?demo=finale`](http://localhost:3000/?demo=finale) (or press **Play demo scenario** on any page). The whole match day plays out in ~90 seconds: gates open → kickoff surge → **52′ Gate C hits 92%** → threshold alert + AI mitigation → halftime concession spike → full-time egress wave. Every surface reacts live, unattended.
+**The guided tour:** open [`/?demo=finale`](http://localhost:3000/?demo=finale) (or press **Play demo scenario** on any page). The whole match day plays out in ~90 seconds: gates open → kickoff surge → **52′ Gate C hits 92%** → threshold alert + AI mitigation + a **multilingual PA broadcast** landing on fan surfaces → halftime concession spike → full-time egress wave. Every surface reacts live, unattended.
 
 **Demo credentials** (shown on `/login`, intentional — see [SECURITY.md](./SECURITY.md)):
 
@@ -49,12 +49,12 @@ GenAI is load-bearing across all four tracks — concierge, triage, copilot, PA 
 
 | Criterion                       | Enforced by                                                                                                                                             | Key evidence                                                                                                                                                                                                                |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Code Quality**                | `tsc --noEmit` (strict + `noUncheckedIndexedAccess`), ESLint `strict-type-checked` at `--max-warnings 0`, Prettier                                      | `tsconfig.json`, `eslint.config.mjs` (zero `any`, `process.env` restricted to `src/lib/env.ts`), pure framework-free domain core in `src/lib/`, JSDoc on exports, 6 ADRs in `docs/adr/`, conventional commits per milestone |
+| **Code Quality**                | `tsc --noEmit` (strict + `noUncheckedIndexedAccess`), ESLint `strict-type-checked` at `--max-warnings 0`, Prettier                                      | `tsconfig.json`, `eslint.config.mjs` (zero `any`, `process.env` restricted to `src/lib/env.ts`), pure framework-free domain core in `src/lib/`, JSDoc on exports, 5 ADRs in `docs/adr/`, conventional commits per milestone |
 | **Security**                    | Middleware **and** per-route RBAC, zod `strictObject` on every API body, rate limits, security headers asserted by e2e, client-bundle secret scan in CI | [SECURITY.md](./SECURITY.md), `src/proxy.ts`, `src/lib/auth/`, `src/lib/ai/guards.ts` (+ tests both directions), `scripts/check-no-secrets.mjs`, `e2e/smoke.spec.ts` (header assertions)                                    |
-| **Efficiency**                  | First-load JS budget test in CI (≤250 KB, measured 237–245 KB), Lighthouse desktop **100** Perf                                                         | [PERFORMANCE.md](./PERFORMANCE.md), `e2e/perf-measure.spec.ts`, one shared SSE connection, per-zone memoized selectors, lazy-loaded demo engine + transport, zod-free type split                                            |
-| **Testing**                     | Coverage thresholds fail CI: 80% global, **95% lines** on `lib/simulation`, `lib/nav`, `lib/ai/guards.ts`                                               | [TESTING.md](./TESTING.md) — 291 unit/component tests (97.5% stmts overall on `src/lib`), 32 Playwright e2e incl. axe scans of every route                                                                                  |
+| **Efficiency**                  | First-load JS budget test in CI (≤250 KB, measured 239–247 KB), Lighthouse desktop **100** Perf                                                         | [PERFORMANCE.md](./PERFORMANCE.md), `e2e/perf-measure.spec.ts`, one shared SSE connection, per-zone memoized selectors, lazy-loaded demo engine + transport, zod-free type split                                            |
+| **Testing**                     | Coverage thresholds fail CI: 80% global, **95% lines** on `lib/simulation`, `lib/nav`, `lib/ai/guards.ts`                                               | [TESTING.md](./TESTING.md) — 315 unit/component tests (97.6% stmts overall on `src/lib`), 35 Playwright e2e incl. axe scans of every route                                                                                  |
 | **Accessibility**               | `@axe-core/playwright` scans every route in e2e and fails CI; Lighthouse A11y **100** on audited routes                                                 | [ACCESSIBILITY.md](./ACCESSIBILITY.md) — keyboard-operable SVG map + table alternative, throttled live regions, RTL, reduced motion, 44px targets                                                                           |
-| **Problem Statement Alignment** | This README's mapping table + the unattended finale demo                                                                                                | `/?demo=finale`, `docs/QA_REPORT.md` self-audit                                                                                                                                                                             |
+| **Problem Statement Alignment** | This README's mapping table + the unattended finale demo                                                                                                | `/?demo=finale`, `docs/QA_REPORT.md` evaluation scorecard (all six criteria ≥98 with evidence paths)                                                                                                                                                                             |
 
 ---
 

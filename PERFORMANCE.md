@@ -24,7 +24,7 @@ Mobile (default Lighthouse throttling, `/`): Performance 89, Accessibility 100, 
 npm run build && npm run start &
 CHROME_PATH=<playwright chromium> npx lighthouse@12 http://localhost:3000/ \
   --preset=desktop --only-categories=performance,accessibility,best-practices \
-  --chrome-flags="--headless=new --no-sandbox"
+  --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage"  # last flag matters in containers
 ```
 
 ## First-load JS budget (enforced in CI)
@@ -33,8 +33,8 @@ CHROME_PATH=<playwright chromium> npx lighthouse@12 http://localhost:3000/ \
 
 | Route                                             | Render-critical first-load JS |
 | ------------------------------------------------- | ----------------------------- |
-| `/login`                                          | 237 KB                        |
-| `/`, `/assistant`, `/navigate`, `/match`, `/food` | 245 KB                        |
+| `/login`                                          | 239 KB                        |
+| `/`, `/assistant`, `/navigate`, `/match`, `/food` | 247 KB                        |
 
 Largest shared chunks (gzipped): react-dom ~69 KB, **zod ~63 KB** (used app-wide — every API validates with it and the client validates every SSE frame), the six-locale i18n dictionaries + knowledge base ~38 KB. These are shared vendor chunks amortized across all routes.
 

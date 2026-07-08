@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Radar, Sparkles } from "lucide-react";
+import { ArrowRight, HeartHandshake, Radar, Sparkles } from "lucide-react";
 import { useI18n } from "@/features/i18n/LocaleProvider";
 
-/** Localized landing hero + surface cards (only live routes are linked). */
+/** Localized landing hero + one card per role surface (fan · ops · volunteer). */
 export function LandingContent() {
   const { dict } = useI18n();
 
@@ -25,7 +25,7 @@ export function LandingContent() {
         </p>
       </section>
 
-      <section className="grid gap-6 sm:grid-cols-2">
+      <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <article className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
           <Sparkles size={22} aria-hidden="true" className="text-pitch" />
           <h2 className="text-xl font-bold text-ink">{dict.landing.fanCardTitle}</h2>
@@ -48,6 +48,19 @@ export function LandingContent() {
             className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-ink/90"
           >
             {dict.landing.enterOps}
+            <ArrowRight size={15} aria-hidden="true" className="rtl:-scale-x-100" />
+          </Link>
+        </article>
+
+        <article className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+          <HeartHandshake size={22} aria-hidden="true" className="text-amber-600" />
+          <h2 className="text-xl font-bold text-ink">{dict.landing.volunteerCardTitle}</h2>
+          <p className="flex-1 text-sm leading-6 text-zinc-700">{dict.landing.volunteerCardBody}</p>
+          <Link
+            href="/volunteer"
+            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-ink px-4 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-white"
+          >
+            {dict.landing.enterVolunteer}
             <ArrowRight size={15} aria-hidden="true" className="rtl:-scale-x-100" />
           </Link>
         </article>

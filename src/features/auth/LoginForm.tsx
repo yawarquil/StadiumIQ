@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { KeyRound, LogIn } from "lucide-react";
-import { formatMessage } from "@/lib/i18n";
 import { useI18n } from "@/features/i18n/LocaleProvider";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 
@@ -155,7 +154,7 @@ export function LoginForm({ from }: { readonly from: string | null }) {
             </span>
           </button>
         ))}
-        <p className="text-xs text-zinc-600">{formatMessage(dict.common.simulatedBadge, {})}</p>
+        <p className="text-xs text-zinc-600">{dict.common.simulatedBadge}</p>
       </section>
     </main>
   );

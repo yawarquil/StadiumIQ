@@ -1,16 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Accessibility, CornerDownRight, Footprints } from "lucide-react";
+import { Accessibility } from "lucide-react";
 import { findRoute, type RouteOptions, type RouteResult } from "@/lib/nav/astar";
-import { buildSteps, nearestPoi } from "@/lib/nav/directions";
-import { nodeById, type NodeKind } from "@/lib/nav/graph";
+import { nearestPoi } from "@/lib/nav/directions";
+import { type NodeKind } from "@/lib/nav/graph";
 import { GATE_IDS, SEAT_SECTIONS, isZoneId, type ZoneId } from "@/lib/simulation/stadium";
 import { formatMessage } from "@/lib/i18n";
-import { navNodeName, zoneDisplayName } from "@/lib/i18n/placeNames";
+import { zoneDisplayName } from "@/lib/i18n/placeNames";
 import { useI18n } from "@/features/i18n/LocaleProvider";
 import { useTelemetryStore } from "@/features/telemetry/store";
 import { FanMap } from "./FanMap";
+import { RouteDirections } from "./RouteDirections";
 
 /**
  * Congestion-aware wayfinding. Routing runs client-side over the pure nav
@@ -183,57 +184,7 @@ export function NavigatePlanner() {
           </p>
         )}
 
-        {route && (
-          <section aria-labelledby="directions-heading" className="flex flex-col gap-2">
-            <h2 id="directions-heading" className="text-lg font-bold text-ink">
-              {dict.navigate.directionsHeading}
-            </h2>
-            <p className="font-mono text-sm font-semibold text-pitch">
-              {formatMessage(dict.navigate.routeSummary, {
-                distance: route.distanceM,
-                eta: route.etaMinutes,
-              })}
-            </p>
-            {routeUsesCongestedZone && (
-              <p className="text-xs font-medium text-amber-700">{dict.navigate.congestionNote}</p>
-            )}
-            <ol className="flex flex-col gap-1.5">
-              {buildSteps(route).map((step, index) => {
-                const node = nodeById(step.nodeId);
-                const place = node ? navNodeName(dict, node.label) : step.nodeId;
-                const template = {
-                  start: dict.navigate.stepStart,
-                  walk: dict.navigate.stepWalk,
-                  stairs: dict.navigate.stepStairs,
-                  elevator: dict.navigate.stepElevator,
-                  ramp: dict.navigate.stepRamp,
-                  arrive: dict.navigate.stepArrive,
-                }[step.kind];
-                return (
-                  <li
-                    key={`${step.kind}-${step.nodeId}-${String(index)}`}
-                    className="flex items-start gap-2 text-sm text-ink"
-                  >
-                    {step.kind === "arrive" ? (
-                      <CornerDownRight
-                        size={15}
-                        aria-hidden="true"
-                        className="mt-0.5 shrink-0 text-pitch rtl:-scale-x-100"
-                      />
-                    ) : (
-                      <Footprints
-                        size={15}
-                        aria-hidden="true"
-                        className="mt-0.5 shrink-0 text-zinc-500"
-                      />
-                    )}
-                    {formatMessage(template, { place, distance: step.distanceM })}
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        )}
+        {route && <RouteDirections route={route} congested={routeUsesCongestedZone} />}
       </div>
 
       <div className="flex items-start justify-center">

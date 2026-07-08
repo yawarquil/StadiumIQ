@@ -32,12 +32,6 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en" className={`${archivo.variable} ${notoSansArabic.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:font-medium focus:text-blue-800 focus:shadow-lg"
-        >
-          Skip to main content
-        </a>
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

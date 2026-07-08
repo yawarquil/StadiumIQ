@@ -1,5 +1,7 @@
 // @vitest-environment node
+import { SignJWT } from "jose";
 import { describe, expect, it } from "vitest";
+import { env } from "@/lib/env";
 import { decideAccess } from "./access";
 import { createSessionToken, verifySessionToken } from "./session";
 import { verifyCredentials } from "./users";
@@ -126,5 +128,65 @@ describe("session cookie attributes", () => {
     expect(cookie).toContain("SameSite=Lax");
     expect(cookie).toContain("Max-Age=28800");
     expect(clearSessionCookie()).toContain("Max-Age=0");
+  });
+});
+
+describe("session token claims pinning", () => {
+  const forge = async (claims: { iss?: string; aud?: string }) => {
+    const now = Math.floor(Date.now() / 1000);
+    let jwt = new SignJWT({ role: "staff", name: "Mallory", post: null })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject("ops@stadiumiq.demo")
+      .setIssuedAt(now)
+      .setExpirationTime(now + 3600);
+    if (claims.iss !== undefined) jwt = jwt.setIssuer(claims.iss);
+    if (claims.aud !== undefined) jwt = jwt.setAudience(claims.aud);
+    return jwt.sign(new TextEncoder().encode(env.authSecret));
+  };
+
+  it("rejects a token signed with our key but a foreign issuer", async () => {
+    const token = await forge({ iss: "evil-corp", aud: "stadiumiq-web" });
+    expect(await verifySessionToken(token)).toBeNull();
+  });
+
+  it("rejects a token with the wrong audience", async () => {
+    const token = await forge({ iss: "stadiumiq", aud: "other-app" });
+    expect(await verifySessionToken(token)).toBeNull();
+  });
+
+  it("rejects a token missing issuer/audience entirely", async () => {
+    const token = await forge({});
+    expect(await verifySessionToken(token)).toBeNull();
+  });
+
+  it("rejects a valid signature carrying an unknown role", async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const token = await new SignJWT({ role: "superadmin", name: "Mallory", post: null })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject("ops@stadiumiq.demo")
+      .setIssuer("stadiumiq")
+      .setAudience("stadiumiq-web")
+      .setIssuedAt(now)
+      .setExpirationTime(now + 3600)
+      .sign(new TextEncoder().encode(env.authSecret));
+    expect(await verifySessionToken(token)).toBeNull();
+  });
+
+  it("rejects a valid signature with a missing subject", async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const token = await new SignJWT({ role: "staff", name: "Mallory", post: null })
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuer("stadiumiq")
+      .setAudience("stadiumiq-web")
+      .setIssuedAt(now)
+      .setExpirationTime(now + 3600)
+      .sign(new TextEncoder().encode(env.authSecret));
+    expect(await verifySessionToken(token)).toBeNull();
+  });
+
+  it("still accepts the real signer (control case)", async () => {
+    const token = await forge({ iss: "stadiumiq", aud: "stadiumiq-web" });
+    const session = await verifySessionToken(token);
+    expect(session?.role).toBe("staff");
   });
 });

@@ -16,14 +16,14 @@ Everything runs against the **MockProvider** — deterministic and network-free 
 
 | Scope                   | Threshold                      | Measured                                                 |
 | ----------------------- | ------------------------------ | -------------------------------------------------------- |
-| Global (`src/lib/**`)   | 80% lines/branches/funcs/stmts | **97.5% stmts · 88% branches · 99% funcs · 98.8% lines** |
+| Global (`src/lib/**`)   | 80% lines/branches/funcs/stmts | **97.6% stmts · 89.6% branches · 98.7% funcs · 98.7% lines** |
 | `src/lib/simulation/**` | 95% lines, 90% branches        | 100% lines · 98% branches                                |
 | `src/lib/nav/**`        | 95% lines, 90% branches        | 99% lines · 96% branches                                 |
 | `src/lib/ai/guards.ts`  | 95% lines, 90% branches        | 100% lines                                               |
 
 `src/lib/ai/geminiProvider.ts` is excluded from coverage (it requires a live API key); every functional path is covered through the interface-identical MockProvider. UI feature folders are exercised by the component and e2e layers rather than counted in the `src/lib` coverage gate.
 
-Totals at last run: **291 unit/component tests across 36 files**, **32 Playwright e2e tests**.
+Totals at last run: **315 unit/component tests across 42 files**, **35 Playwright e2e tests**.
 
 ## The four brief-mandated e2e journeys
 
@@ -34,7 +34,7 @@ All present in `e2e/`, all green against the production server:
 3. **Fan requests an accessible route → step-free directions render** (elevator steps present, stairs absent) (`ops-tools.spec.ts`).
 4. **Ops composes a PA announcement → broadcasts → it appears on the fan surface in Arabic RTL** (`ops-tools.spec.ts`).
 
-Plus: injection refusal, AI rate-limit ceiling, RBAC 401/403 matrix, demo mode auto-run, concession demo-order labeling, per-route axe scans, security headers, and the JS budget.
+Plus: injection refusal, AI rate-limit ceiling, **login-throttle ceiling (429 + Retry-After, throwaway identity)**, RBAC 401/403 matrix, demo mode auto-run, **the finale's scripted multilingual PA-broadcast beat**, concession demo-order labeling, per-route axe scans, security headers, and the JS budget.
 
 ## Running the suites
 
@@ -53,3 +53,6 @@ Playwright runs **serially** (`workers: 1`): the demo server holds shared in-mem
 - **i18n can't silently drift:** `i18n.test.ts` iterates all six locales and asserts every English key exists in every locale _and_ that every `{placeholder}` token is preserved. The same parity test guards the mock-provider templates.
 - **Guards are tested in both directions:** injection detection must flag real attacks and must _not_ flag stadium questions that merely contain words like "instructions".
 - **The budget test uses real transfer sizes** from the Resource Timing API (`encodedBodySize`, render-critical scripts only), not a static guess.
+- **Session claims are attacked, not assumed:** `auth.test.ts` forges tokens with our real key but a foreign issuer/audience, an unknown role, and a missing subject — all must verify to `null`.
+- **The copilot's starter prompts are tested in all six languages:** `askOps.test.ts` routes every locale's suggestion chips through the intent router and asserts none falls through to the fallback answer.
+- **E2E stays under the auth throttles by design:** the login helper performs one real login per role and reuses the session cookie, so the per-IP and per-account limits keep real headroom (`e2e/helpers/auth.ts`).
