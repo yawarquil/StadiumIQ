@@ -1,17 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { Accessibility } from "lucide-react";
-import { findRoute, type RouteOptions, type RouteResult } from "@/lib/nav/astar";
-import { nearestPoi } from "@/lib/nav/directions";
 import { type NodeKind } from "@/lib/nav/graph";
-import { GATE_IDS, SEAT_SECTIONS, isZoneId, type ZoneId } from "@/lib/simulation/stadium";
+import { GATE_IDS, SEAT_SECTIONS } from "@/lib/simulation/stadium";
 import { formatMessage } from "@/lib/i18n";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
 import { useI18n } from "@/components/i18n/LocaleProvider";
-import { useTelemetryStore } from "@/components/telemetry/store";
 import { FanMap } from "./FanMap";
 import { RouteDirections } from "./RouteDirections";
+import { useRoutePlanner } from "./useRoutePlanner";
 
 /**
  * Congestion-aware wayfinding. Routing runs client-side over the pure nav
@@ -21,40 +18,8 @@ import { RouteDirections } from "./RouteDirections";
  */
 export function NavigatePlanner() {
   const { dict } = useI18n();
-  const snapshot = useTelemetryStore((state) => state.snapshot);
-  const [fromId, setFromId] = useState("gate-c");
-  const [accessible, setAccessible] = useState(false);
-  const [target, setTarget] = useState<
-    | { readonly kind: "poi"; readonly poiKind: NodeKind }
-    | { readonly kind: "section"; readonly sectionId: string }
-    | null
-  >(null);
-
-  const congestion = useMemo(() => {
-    const map: Partial<Record<ZoneId, number>> = {};
-    for (const zone of snapshot?.zones ?? []) {
-      if (isZoneId(zone.id)) map[zone.id] = zone.pct / 100;
-    }
-    return map;
-  }, [snapshot?.zones]);
-
-  const options: RouteOptions = useMemo(
-    () => ({ accessible, congestion }),
-    [accessible, congestion],
-  );
-
-  const route: RouteResult | null = useMemo(() => {
-    if (!target) return null;
-    if (target.kind === "section") {
-      return findRoute(fromId, `section-${target.sectionId}`, options);
-    }
-    return nearestPoi(fromId, target.poiKind, options)?.route ?? null;
-  }, [fromId, target, options]);
-
-  const routeUsesCongestedZone = useMemo(
-    () => (route ? route.edges.some((edge) => (congestion[edge.zone] ?? 0) > 0.55) : false),
-    [route, congestion],
-  );
+  const { fromId, setFromId, accessible, toggleAccessible, target, setTarget, route, routeUsesCongestedZone } =
+    useRoutePlanner();
 
   const poiButtons: readonly { readonly poiKind: NodeKind; readonly label: string }[] = [
     { poiKind: "restroom", label: dict.navigate.nearestRestroom },
@@ -106,7 +71,7 @@ export function NavigatePlanner() {
             role="switch"
             aria-checked={accessible}
             onClick={() => {
-              setAccessible((current) => !current);
+              toggleAccessible();
             }}
             className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${
               accessible ? "bg-pitch" : "bg-zinc-300"
