@@ -10,60 +10,60 @@ StadiumIQ substantially conforms to WCAG 2.2 AA. Automated auditing (axe-core, z
 
 "Supports" = met and, where marked, machine-verified. "N/A" = the content type the criterion governs does not exist in this app (reason given). WCAG 2.2 removed 4.1.1 Parsing, so it is omitted. New-in-2.2 criteria are marked ⁿ.
 
-| SC | Level | Criterion | Status | How met / why N/A |
-| --- | --- | --- | --- | --- |
-| 1.1.1 | A | Non-text Content | Supports | SVG plan: decorative shapes `aria-hidden`, each zone a data-rich `aria-label`; all icons `aria-hidden` beside text |
-| 1.2.1–1.2.5 | A/AA | Time-based Media | N/A | No pre-recorded or live audio/video; generated media (if any) is decorative with text equivalents |
-| 1.3.1 | A | Info & Relationships | Supports | Landmarks (`header`/`nav`/`main`/`section[aria-labelledby]`), real `<table>` queue board + data-table, `<ol>` directions, labelled controls |
-| 1.3.2 | A | Meaningful Sequence | Supports | DOM order matches visual order; RTL via logical properties preserves sequence (`e2e/a11y.spec.ts` RTL) |
-| 1.3.3 | A | Sensory Characteristics | Supports | Instructions never rely on shape/position/color alone (e.g. "trending up" text, not just an arrow) |
-| 1.3.4 | AA | Orientation | Supports | No orientation lock; layout reflows in portrait and landscape |
-| 1.3.5 | AA | Identify Input Purpose | Supports | Login inputs use `autocomplete="username"` / `current-password` |
-| 1.4.1 | A | Use of Color | Supports | Heat buckets pair color **+ pattern + numeric %**; status never color-only (`src/lib/heatScale.ts`) |
-| 1.4.2 | A | Audio Control | N/A | No auto-playing audio |
-| 1.4.3 | AA | Contrast (Minimum) | Supports (tested) | Every rendered pair ≥4.5:1 in **both light and dark themes** — axe on every route in both themes + `src/lib/theme-contrast.test.ts` palette audit (light + dark) |
-| 1.4.4 | AA | Resize Text | Supports (tested) | Reflows to 320px with no horizontal scroll (`e2e/a11y.spec.ts` reflow) |
-| 1.4.5 | AA | Images of Text | Supports | Zero images of text — all real text or hand-drawn SVG |
-| 1.4.10 | AA | Reflow | Supports (tested) | 320px width, no 2D scroll; nav wraps, scroll regions keyboard-focusable (`e2e/a11y.spec.ts`) |
-| 1.4.11 | AA | Non-text Contrast | Supports | Focus rings, control borders and icons meet 3:1 (palette audit) |
-| 1.4.12 | AA | Text Spacing | Supports | Rem-based spacing, no fixed line-height clamps; content tolerates UA text-spacing overrides |
-| 1.4.13 | AA | Content on Hover or Focus | Supports | No hover-only content; all info is persistent or focus-reachable and dismissible |
-| 2.1.1 | A | Keyboard | Supports (tested) | All controls keyboard-operable incl. SVG zones (`role="button"` + Enter/Space) — `e2e/a11y.spec.ts` |
-| 2.1.2 | A | No Keyboard Trap | Supports (tested) | Tab reaches every CTA with no trap (`e2e/a11y.spec.ts` "no trap"); no focus-capturing widgets |
-| 2.1.4 | A | Character Key Shortcuts | N/A | No single-character shortcuts |
-| 2.2.1 | A | Timing Adjustable | N/A | No time limits on user input; rate-limit responses carry `Retry-After` |
-| 2.2.2 | A | Pause, Stop, Hide | Supports | The only motion (live-pulse, guided demo) respects reduced-motion; the demo has an explicit Stop control |
-| 2.3.1 | A | Three Flashes | Supports | Nothing flashes; the 2s pulse is a slow opacity fade |
-| 2.3.3 | AA | Animation from Interactions | Supports (tested) | `prefers-reduced-motion` collapses all animation/transition (`e2e/a11y.spec.ts`, `globals.css`) |
-| 2.4.1 | A | Bypass Blocks | Supports | Localized skip-to-content link, first focusable element (`src/components/SkipLink.tsx`) |
-| 2.4.2 | A | Page Titled | Supports | Per-route `metadata` titles under a site template (`src/app/**/page.tsx`) |
-| 2.4.3 | A | Focus Order | Supports | Focus order follows DOM/reading order; skip link first |
-| 2.4.4 | A | Link Purpose (In Context) | Supports | Link text is self-describing ("Open Fan Companion", nav labels) |
-| 2.4.5 | AA | Multiple Ways | Supports | Landing surface cards + persistent nav + skip link reach every page |
-| 2.4.6 | AA | Headings and Labels | Supports | One `<h1>` per page, descriptive headings; every control labelled |
-| 2.4.7 | AA | Focus Visible | Supports (tested) | Global 3px ring (cyan on dark), zone shapes draw their own; outline asserted in `e2e/a11y.spec.ts` |
-| 2.4.11ⁿ | AA | Focus Not Obscured (Min) | Supports | No sticky/overlapping chrome hides the focused element; focus scrolls into view |
-| 2.5.1 | A | Pointer Gestures | N/A | No path-based or multipoint gestures |
-| 2.5.2 | A | Pointer Cancellation | Supports | Native buttons/links act on the up-event; no down-event actions |
-| 2.5.3 | A | Label in Name | Supports | Visible labels are contained in accessible names (buttons use their visible text) |
-| 2.5.4 | A | Motion Actuation | N/A | No device-motion-actuated features |
-| 2.5.7ⁿ | AA | Dragging Movements | N/A | No drag-only operation anywhere (no sliders/reordering) |
-| 2.5.8ⁿ | AA | Target Size (Minimum) | Supports | Interactive controls ≥44px (`min-h-11`/`h-11 w-11`), well above the 24px floor |
-| 3.1.1 | A | Language of Page | Supports (tested) | `<html lang>` tracks the active locale (`e2e/a11y.spec.ts` asserts `lang="ar"`) |
-| 3.1.2 | AA | Language of Parts | Supports | Broadcast translations carry per-locale `lang` + `dir` |
-| 3.2.1 | A | On Focus | Supports | Focusing a control never changes context |
-| 3.2.2 | A | On Input | Supports | The only input-driven context change is the locale `<select>` — expected and labelled |
-| 3.2.3 | AA | Consistent Navigation | Supports | The fan nav and ops chrome are identical across their routes |
-| 3.2.4 | AA | Consistent Identification | Supports | Icons/labels mean the same thing everywhere (send, acknowledge, etc.) |
-| 3.2.6ⁿ | A | Consistent Help | Supports | The concierge/assistant entry sits in the same place across fan routes |
-| 3.3.1 | A | Error Identification | Supports | Errors are `role="alert"`, text-described, linked via `aria-describedby` |
-| 3.3.2 | A | Labels or Instructions | Supports | Every field has a visible `<label>`; placeholders never stand in for labels |
-| 3.3.3 | AA | Error Suggestion | Supports | Errors say what to do ("Wait 42s and retry", "try again") |
-| 3.3.4 | AA | Error Prevention (Legal/Fin/Data) | N/A | No legal, financial or data-deletion transactions — the concession checkout is a labelled demo, no payment |
-| 3.3.7ⁿ | A | Redundant Entry | Supports | No multi-step flow re-asks for the same information |
-| 3.3.8ⁿ | AA | Accessible Authentication (Min) | Supports | Email + password with autofill and one-click demo cards; no cognitive puzzle or CAPTCHA |
-| 4.1.2 | A | Name, Role, Value | Supports | Native elements + correct ARIA (`aria-pressed`, `role="switch"`+`aria-checked`, `aria-current`) |
-| 4.1.3 | AA | Status Messages | Supports (tested) | Telemetry/alerts via throttled `aria-live="polite"`, ≤1/30s (`LiveAnnouncer.test.tsx`, `src/components/LiveAnnouncer.tsx`) |
+| SC          | Level | Criterion                         | Status            | How met / why N/A                                                                                                                                                |
+| ----------- | ----- | --------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.1       | A     | Non-text Content                  | Supports          | SVG plan: decorative shapes `aria-hidden`, each zone a data-rich `aria-label`; all icons `aria-hidden` beside text                                               |
+| 1.2.1–1.2.5 | A/AA  | Time-based Media                  | N/A               | No pre-recorded or live audio/video; generated media (if any) is decorative with text equivalents                                                                |
+| 1.3.1       | A     | Info & Relationships              | Supports          | Landmarks (`header`/`nav`/`main`/`section[aria-labelledby]`), real `<table>` queue board + data-table, `<ol>` directions, labelled controls                      |
+| 1.3.2       | A     | Meaningful Sequence               | Supports          | DOM order matches visual order; RTL via logical properties preserves sequence (`e2e/a11y.spec.ts` RTL)                                                           |
+| 1.3.3       | A     | Sensory Characteristics           | Supports          | Instructions never rely on shape/position/color alone (e.g. "trending up" text, not just an arrow)                                                               |
+| 1.3.4       | AA    | Orientation                       | Supports          | No orientation lock; layout reflows in portrait and landscape                                                                                                    |
+| 1.3.5       | AA    | Identify Input Purpose            | Supports          | Login inputs use `autocomplete="username"` / `current-password`                                                                                                  |
+| 1.4.1       | A     | Use of Color                      | Supports          | Heat buckets pair color **+ pattern + numeric %**; status never color-only (`src/lib/heatScale.ts`)                                                              |
+| 1.4.2       | A     | Audio Control                     | N/A               | No auto-playing audio                                                                                                                                            |
+| 1.4.3       | AA    | Contrast (Minimum)                | Supports (tested) | Every rendered pair ≥4.5:1 in **both light and dark themes** — axe on every route in both themes + `src/lib/theme-contrast.test.ts` palette audit (light + dark) |
+| 1.4.4       | AA    | Resize Text                       | Supports (tested) | Reflows to 320px with no horizontal scroll (`e2e/a11y.spec.ts` reflow)                                                                                           |
+| 1.4.5       | AA    | Images of Text                    | Supports          | Zero images of text — all real text or hand-drawn SVG                                                                                                            |
+| 1.4.10      | AA    | Reflow                            | Supports (tested) | 320px width, no 2D scroll; nav wraps, scroll regions keyboard-focusable (`e2e/a11y.spec.ts`)                                                                     |
+| 1.4.11      | AA    | Non-text Contrast                 | Supports          | Focus rings, control borders and icons meet 3:1 (palette audit)                                                                                                  |
+| 1.4.12      | AA    | Text Spacing                      | Supports          | Rem-based spacing, no fixed line-height clamps; content tolerates UA text-spacing overrides                                                                      |
+| 1.4.13      | AA    | Content on Hover or Focus         | Supports          | No hover-only content; all info is persistent or focus-reachable and dismissible                                                                                 |
+| 2.1.1       | A     | Keyboard                          | Supports (tested) | All controls keyboard-operable incl. SVG zones (`role="button"` + Enter/Space) — `e2e/a11y.spec.ts`                                                              |
+| 2.1.2       | A     | No Keyboard Trap                  | Supports (tested) | Tab reaches every CTA with no trap (`e2e/a11y.spec.ts` "no trap"); no focus-capturing widgets                                                                    |
+| 2.1.4       | A     | Character Key Shortcuts           | N/A               | No single-character shortcuts                                                                                                                                    |
+| 2.2.1       | A     | Timing Adjustable                 | N/A               | No time limits on user input; rate-limit responses carry `Retry-After`                                                                                           |
+| 2.2.2       | A     | Pause, Stop, Hide                 | Supports          | The only motion (live-pulse, guided demo) respects reduced-motion; the demo has an explicit Stop control                                                         |
+| 2.3.1       | A     | Three Flashes                     | Supports          | Nothing flashes; the 2s pulse is a slow opacity fade                                                                                                             |
+| 2.3.3       | AA    | Animation from Interactions       | Supports (tested) | `prefers-reduced-motion` collapses all animation/transition (`e2e/a11y.spec.ts`, `globals.css`)                                                                  |
+| 2.4.1       | A     | Bypass Blocks                     | Supports          | Localized skip-to-content link, first focusable element (`src/components/SkipLink.tsx`)                                                                          |
+| 2.4.2       | A     | Page Titled                       | Supports          | Per-route `metadata` titles under a site template (`src/app/**/page.tsx`)                                                                                        |
+| 2.4.3       | A     | Focus Order                       | Supports          | Focus order follows DOM/reading order; skip link first                                                                                                           |
+| 2.4.4       | A     | Link Purpose (In Context)         | Supports          | Link text is self-describing ("Open Fan Companion", nav labels)                                                                                                  |
+| 2.4.5       | AA    | Multiple Ways                     | Supports          | Landing surface cards + persistent nav + skip link reach every page                                                                                              |
+| 2.4.6       | AA    | Headings and Labels               | Supports          | One `<h1>` per page, descriptive headings; every control labelled                                                                                                |
+| 2.4.7       | AA    | Focus Visible                     | Supports (tested) | Global 3px ring (cyan on dark), zone shapes draw their own; outline asserted in `e2e/a11y.spec.ts`                                                               |
+| 2.4.11ⁿ     | AA    | Focus Not Obscured (Min)          | Supports          | No sticky/overlapping chrome hides the focused element; focus scrolls into view                                                                                  |
+| 2.5.1       | A     | Pointer Gestures                  | N/A               | No path-based or multipoint gestures                                                                                                                             |
+| 2.5.2       | A     | Pointer Cancellation              | Supports          | Native buttons/links act on the up-event; no down-event actions                                                                                                  |
+| 2.5.3       | A     | Label in Name                     | Supports          | Visible labels are contained in accessible names (buttons use their visible text)                                                                                |
+| 2.5.4       | A     | Motion Actuation                  | N/A               | No device-motion-actuated features                                                                                                                               |
+| 2.5.7ⁿ      | AA    | Dragging Movements                | N/A               | No drag-only operation anywhere (no sliders/reordering)                                                                                                          |
+| 2.5.8ⁿ      | AA    | Target Size (Minimum)             | Supports          | Interactive controls ≥44px (`min-h-11`/`h-11 w-11`), well above the 24px floor                                                                                   |
+| 3.1.1       | A     | Language of Page                  | Supports (tested) | `<html lang>` tracks the active locale (`e2e/a11y.spec.ts` asserts `lang="ar"`)                                                                                  |
+| 3.1.2       | AA    | Language of Parts                 | Supports          | Broadcast translations carry per-locale `lang` + `dir`                                                                                                           |
+| 3.2.1       | A     | On Focus                          | Supports          | Focusing a control never changes context                                                                                                                         |
+| 3.2.2       | A     | On Input                          | Supports          | The only input-driven context change is the locale `<select>` — expected and labelled                                                                            |
+| 3.2.3       | AA    | Consistent Navigation             | Supports          | The fan nav and ops chrome are identical across their routes                                                                                                     |
+| 3.2.4       | AA    | Consistent Identification         | Supports          | Icons/labels mean the same thing everywhere (send, acknowledge, etc.)                                                                                            |
+| 3.2.6ⁿ      | A     | Consistent Help                   | Supports          | The concierge/assistant entry sits in the same place across fan routes                                                                                           |
+| 3.3.1       | A     | Error Identification              | Supports          | Errors are `role="alert"`, text-described, linked via `aria-describedby`                                                                                         |
+| 3.3.2       | A     | Labels or Instructions            | Supports          | Every field has a visible `<label>`; placeholders never stand in for labels                                                                                      |
+| 3.3.3       | AA    | Error Suggestion                  | Supports          | Errors say what to do ("Wait 42s and retry", "try again")                                                                                                        |
+| 3.3.4       | AA    | Error Prevention (Legal/Fin/Data) | N/A               | No legal, financial or data-deletion transactions — the concession checkout is a labelled demo, no payment                                                       |
+| 3.3.7ⁿ      | A     | Redundant Entry                   | Supports          | No multi-step flow re-asks for the same information                                                                                                              |
+| 3.3.8ⁿ      | AA    | Accessible Authentication (Min)   | Supports          | Email + password with autofill and one-click demo cards; no cognitive puzzle or CAPTCHA                                                                          |
+| 4.1.2       | A     | Name, Role, Value                 | Supports          | Native elements + correct ARIA (`aria-pressed`, `role="switch"`+`aria-checked`, `aria-current`)                                                                  |
+| 4.1.3       | AA    | Status Messages                   | Supports (tested) | Telemetry/alerts via throttled `aria-live="polite"`, ≤1/30s (`LiveAnnouncer.test.tsx`, `src/components/LiveAnnouncer.tsx`)                                       |
 
 ## Keyboard map
 

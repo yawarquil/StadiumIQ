@@ -149,7 +149,13 @@ const WALK_DIRECTION: ReadonlyMap<string, Direction> = new Map(
  */
 interface GraphBuilder {
   readonly addNode: (node: NavNode) => void;
-  readonly addEdge: (from: string, to: string, distanceM: number, mode: EdgeMode, zone: ZoneId) => void;
+  readonly addEdge: (
+    from: string,
+    to: string,
+    distanceM: number,
+    mode: EdgeMode,
+    zone: ZoneId,
+  ) => void;
   readonly pointOf: (id: string) => Point;
 }
 
@@ -235,7 +241,13 @@ function addQuadrantFeatures(b: GraphBuilder): void {
     });
 
     for (const walkId of quadrant.walkNodes) {
-      b.addEdge(walkId, entryId, euclid(b.pointOf(walkId), b.pointOf(entryId)), "stairs", quadrant.bowl);
+      b.addEdge(
+        walkId,
+        entryId,
+        euclid(b.pointOf(walkId), b.pointOf(entryId)),
+        "stairs",
+        quadrant.bowl,
+      );
     }
     b.addEdge(
       quadrant.primary,
@@ -293,7 +305,13 @@ function addSeatSections(b: GraphBuilder): void {
       zone: section.bowl,
       label: { type: "section", number: section.id },
     });
-    b.addEdge(`entry-${quadrant.concourse.slice(-1)}`, nodeId, section.entryDistanceM, "walk", section.bowl);
+    b.addEdge(
+      `entry-${quadrant.concourse.slice(-1)}`,
+      nodeId,
+      section.entryDistanceM,
+      "walk",
+      section.bowl,
+    );
   }
 }
 

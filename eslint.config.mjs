@@ -51,6 +51,14 @@ const eslintConfig = defineConfig([
         },
       ],
       "no-console": ["error", { allow: ["warn", "error"] }],
+      // Enforced complexity budget: functions stay small and flat, files stay
+      // focused. Locale/knowledge data modules are exempted from max-lines
+      // below -- they are declarative tables, not logic.
+      complexity: ["error", 12],
+      "max-depth": ["error", 4],
+      "max-params": ["error", 5],
+      "max-nested-callbacks": ["error", 4],
+      "max-lines": ["error", { max: 450, skipBlankLines: true, skipComments: true }],
       "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
       "@typescript-eslint/no-unnecessary-condition": [
         "error",
@@ -62,6 +70,16 @@ const eslintConfig = defineConfig([
       ],
       "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
     },
+  },
+  {
+    // Declarative data tables (locale dictionaries, knowledge base, venue
+    // model): size comes from content, not complexity -- logic rules still apply.
+    files: [
+      "src/lib/i18n/dictionaries/**",
+      "src/lib/ai/knowledge/**",
+      "src/lib/simulation/stadium.ts",
+    ],
+    rules: { "max-lines": "off" },
   },
   {
     // The single sanctioned reader of process.env.

@@ -19,11 +19,7 @@ export function AskOpsPanel() {
 
   // Localized starter prompts — each routes to a distinct copilot intent
   // (threshold scan, comparison, incident log) in every supported language.
-  const suggestions = [
-    dict.ops.askSuggestion1,
-    dict.ops.askSuggestion2,
-    dict.ops.askSuggestion3,
-  ];
+  const suggestions = [dict.ops.askSuggestion1, dict.ops.askSuggestion2, dict.ops.askSuggestion3];
 
   const ask = async (text: string): Promise<void> => {
     const trimmed = text.trim();
@@ -36,7 +32,9 @@ export function AskOpsPanel() {
       setError(dict.errors.aiUnavailable);
       return;
     }
-    setExchanges((current) => [{ question: trimmed, result: outcome.data }, ...current].slice(0, 6));
+    setExchanges((current) =>
+      [{ question: trimmed, result: outcome.data }, ...current].slice(0, 6),
+    );
     setQuestion("");
   };
 

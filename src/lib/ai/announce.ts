@@ -194,4 +194,3 @@ export function mockAnnounce(text: string): AnnounceResult {
     },
   };
 }
-

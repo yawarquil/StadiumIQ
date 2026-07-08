@@ -21,9 +21,34 @@ export function RouteTrace({ route }: { readonly route: RouteResult | null }) {
 
   return (
     <g aria-hidden="true">
-      <polyline points={line} fill="none" stroke="var(--accent)" strokeOpacity={0.22} strokeWidth={11} strokeLinejoin="round" strokeLinecap="round" />
-      <polyline className="route-flow" points={line} fill="none" stroke="var(--accent)" strokeWidth={4} strokeLinejoin="round" strokeLinecap="round" />
-      {start && <circle cx={start.x} cy={start.y} r={5.5} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} />}
+      <polyline
+        points={line}
+        fill="none"
+        stroke="var(--accent)"
+        strokeOpacity={0.22}
+        strokeWidth={11}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <polyline
+        className="route-flow"
+        points={line}
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth={4}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      {start && (
+        <circle
+          cx={start.x}
+          cy={start.y}
+          r={5.5}
+          fill="var(--accent)"
+          stroke="var(--surface)"
+          strokeWidth={2}
+        />
+      )}
       {end && (
         <g transform={`translate(${end.x} ${end.y})`}>
           <circle className="dest-pulse" r={6} fill="none" stroke="var(--gold)" strokeWidth={2} />

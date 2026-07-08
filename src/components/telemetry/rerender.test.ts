@@ -18,9 +18,7 @@ function shallowEqual(a: unknown, b: unknown): boolean {
   const ak = Object.keys(a);
   const bk = Object.keys(b);
   if (ak.length !== bk.length) return false;
-  return ak.every(
-    (k) => (a as Record<string, unknown>)[k] === (b as Record<string, unknown>)[k],
-  );
+  return ak.every((k) => (a as Record<string, unknown>)[k] === (b as Record<string, unknown>)[k]);
 }
 
 beforeEach(() => {

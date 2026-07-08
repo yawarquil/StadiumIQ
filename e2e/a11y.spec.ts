@@ -84,7 +84,11 @@ test.describe("keyboard operability (WCAG 2.1.1, 2.1.2, 2.4.7)", () => {
 
   test("every landing CTA is reachable by Tab with no trap", async ({ page }) => {
     await page.goto("/");
-    const targets = new Set(["Open Fan Companion", "Open Ops Command Center", "Open Volunteer Hub"]);
+    const targets = new Set([
+      "Open Fan Companion",
+      "Open Ops Command Center",
+      "Open Volunteer Hub",
+    ]);
     const reached = new Set<string>();
     for (let i = 0; i < 25 && reached.size < targets.size; i++) {
       await page.keyboard.press("Tab");

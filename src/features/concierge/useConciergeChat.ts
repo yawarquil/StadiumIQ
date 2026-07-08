@@ -34,6 +34,30 @@ function makeId(): string {
   return `msg-${nextId}`;
 }
 
+/**
+ * Drain the chat SSE stream into message patches; guarantees a terminal
+ * status even when the stream ends without a done/error event.
+ */
+async function consumeChatStream(
+  response: Response,
+  apply: (patch: Partial<ConciergeMessage>) => void,
+): Promise<void> {
+  let streamed = "";
+  let finished = false;
+  for await (const event of readChatStream(response)) {
+    if (event.type === "chunk" && event.text !== undefined) {
+      streamed += event.text;
+      apply({ text: streamed });
+    } else if (event.type !== "chunk") {
+      finished = true;
+      apply({ status: event.type === "done" ? "done" : "error" });
+    }
+  }
+  if (!finished) {
+    apply({ status: streamed.length > 0 ? "done" : "error" });
+  }
+}
+
 /** Streaming concierge chat state machine, isolated from its view. */
 export function useConciergeChat(): ConciergeChatApi {
   const { locale } = useI18n();
@@ -95,23 +119,9 @@ export function useConciergeChat(): ConciergeChatApi {
           return;
         }
 
-        let streamed = "";
-        let finished = false;
-        for await (const event of readChatStream(response)) {
-          if (event.type === "chunk" && event.text !== undefined) {
-            streamed += event.text;
-            updateMessage(assistantId, { text: streamed });
-          } else if (event.type === "done") {
-            finished = true;
-            updateMessage(assistantId, { status: "done" });
-          } else if (event.type === "error") {
-            finished = true;
-            updateMessage(assistantId, { status: "error" });
-          }
-        }
-        if (!finished) {
-          updateMessage(assistantId, { status: streamed.length > 0 ? "done" : "error" });
-        }
+        await consumeChatStream(response, (patch) => {
+          updateMessage(assistantId, patch);
+        });
       } catch {
         updateMessage(assistantId, { status: "error" });
       } finally {

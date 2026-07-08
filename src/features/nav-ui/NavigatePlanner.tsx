@@ -18,8 +18,16 @@ import { useRoutePlanner } from "./useRoutePlanner";
  */
 export function NavigatePlanner() {
   const { dict } = useI18n();
-  const { fromId, setFromId, accessible, toggleAccessible, target, setTarget, route, routeUsesCongestedZone } =
-    useRoutePlanner();
+  const {
+    fromId,
+    setFromId,
+    accessible,
+    toggleAccessible,
+    target,
+    setTarget,
+    route,
+    routeUsesCongestedZone,
+  } = useRoutePlanner();
 
   const poiButtons: readonly { readonly poiKind: NodeKind; readonly label: string }[] = [
     { poiKind: "restroom", label: dict.navigate.nearestRestroom },

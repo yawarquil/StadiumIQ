@@ -96,10 +96,7 @@ describe("ConciergeChat", () => {
   it("renders hostile model output as inert text, never as HTML (A03/XSS)", async () => {
     const xss = '<img src=x onerror="window.__pwned=1"> <script>window.__pwned=2</script> hi';
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      sseResponse([
-        { type: "chunk", text: xss },
-        { type: "done" },
-      ]),
+      sseResponse([{ type: "chunk", text: xss }, { type: "done" }]),
     );
 
     const user = userEvent.setup();

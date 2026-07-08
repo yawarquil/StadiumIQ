@@ -48,7 +48,9 @@ export function FanGate({ gateId, selected, onPick }: FanGateProps) {
         }
       }}
     >
-      {selected && <circle cx={center.x} cy={center.y} r={17} fill="var(--accent)" fillOpacity={0.18} />}
+      {selected && (
+        <circle cx={center.x} cy={center.y} r={17} fill="var(--accent)" fillOpacity={0.18} />
+      )}
       <path
         d={gatePath(gateId)}
         className="fan-gate-body"
@@ -69,7 +71,17 @@ export function FanGate({ gateId, selected, onPick }: FanGateProps) {
       >
         {GATE_LETTERS[gateId]}
       </text>
-      {view && <circle cx={pip.x} cy={pip.y} r={2.6} fill={bucketFor(view.pct).fill} stroke="var(--surface)" strokeWidth={0.8} pointerEvents="none" />}
+      {view && (
+        <circle
+          cx={pip.x}
+          cy={pip.y}
+          r={2.6}
+          fill={bucketFor(view.pct).fill}
+          stroke="var(--surface)"
+          strokeWidth={0.8}
+          pointerEvents="none"
+        />
+      )}
     </g>
   );
 }

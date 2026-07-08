@@ -53,38 +53,48 @@ function delay(ms: number): Promise<void> {
   });
 }
 
+/**
+ * Drain one attempt's source until it finishes, stalls or aborts.
+ * Returns "retry" when the stall is retryable (nothing yielded yet and
+ * attempts remain), "finished" otherwise.
+ */
+async function* runAttempt(
+  source: AsyncGenerator<string>,
+  canRetry: boolean,
+  options: GuardOptions,
+): AsyncGenerator<StreamEvent, "retry" | "finished"> {
+  let yieldedAny = false;
+  while (true) {
+    if (options.signal?.aborted) {
+      yield { type: "error", code: "aborted" };
+      return "finished";
+    }
+    const next = await nextOrTimeout(source.next(), options.timeoutMs);
+
+    if (next === TIMEOUT) {
+      // Abandon the stalled source; don't await its cleanup.
+      void source.return(undefined).catch(() => undefined);
+      if (!yieldedAny && canRetry) return "retry";
+      yield { type: "error", code: "timeout" };
+      return "finished";
+    }
+
+    if (next.done) return "finished";
+    yieldedAny = true;
+    yield { type: "chunk", text: next.value };
+  }
+}
+
 /** Run a provider stream under timeout/retry protection. */
 export async function* guardedStream(
   factory: () => AsyncGenerator<string>,
   options: GuardOptions,
 ): AsyncGenerator<StreamEvent> {
   for (let attempt = 1; attempt <= options.maxAttempts; attempt++) {
-    const source = factory();
-    let yieldedAny = false;
-
     try {
-      while (true) {
-        if (options.signal?.aborted) {
-          yield { type: "error", code: "aborted" };
-          return;
-        }
-        const next = await nextOrTimeout(source.next(), options.timeoutMs);
-
-        if (next === TIMEOUT) {
-          // Abandon the stalled source; don't await its cleanup.
-          void source.return(undefined).catch(() => undefined);
-          if (!yieldedAny && attempt < options.maxAttempts) {
-            await delay(options.retryDelayMs);
-            break; // retry with a fresh source
-          }
-          yield { type: "error", code: "timeout" };
-          return;
-        }
-
-        if (next.done) return;
-        yieldedAny = true;
-        yield { type: "chunk", text: next.value };
-      }
+      const outcome = yield* runAttempt(factory(), attempt < options.maxAttempts, options);
+      if (outcome === "finished") return;
+      await delay(options.retryDelayMs); // retry with a fresh source
     } catch {
       yield { type: "error", code: "provider" };
       return;

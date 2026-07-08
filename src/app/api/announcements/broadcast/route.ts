@@ -26,9 +26,6 @@ export async function POST(request: Request): Promise<NextResponse> {
   const body = await readJsonBody(request, broadcastBodySchema);
   if (!body.ok) return body.error;
 
-  const announcement = addAnnouncement(
-    getTelemetryHub().current().minute,
-    body.data.translations,
-  );
+  const announcement = addAnnouncement(getTelemetryHub().current().minute, body.data.translations);
   return NextResponse.json({ announcement }, { status: 201 });
 }

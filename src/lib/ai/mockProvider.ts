@@ -152,7 +152,6 @@ function respond(context: ChatContext): string {
   return templates.fallback;
 }
 
-
 /** Deterministic, network-free LLMProvider — the default and every test's provider. */
 export const mockProvider: LLMProvider = {
   name: "mock",

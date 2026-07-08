@@ -30,7 +30,11 @@ async function request<T>(url: string, init: RequestInit): Promise<ApiResult<T>>
 }
 
 /** POST a JSON body and read a JSON response, normalized to an ApiResult. */
-export function postJson<T>(url: string, body: unknown, signal?: AbortSignal): Promise<ApiResult<T>> {
+export function postJson<T>(
+  url: string,
+  body: unknown,
+  signal?: AbortSignal,
+): Promise<ApiResult<T>> {
   return request<T>(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

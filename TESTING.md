@@ -14,12 +14,12 @@ Everything runs against the **MockProvider** — deterministic and network-free 
 
 ## Coverage (thresholds enforced in `vitest.config.ts`; CI fails below)
 
-| Scope                   | Threshold                      | Measured                                                 |
-| ----------------------- | ------------------------------ | -------------------------------------------------------- |
+| Scope                   | Threshold                      | Measured                                                     |
+| ----------------------- | ------------------------------ | ------------------------------------------------------------ |
 | Global (`src/lib/**`)   | 80% lines/branches/funcs/stmts | **97.6% stmts · 89.6% branches · 98.7% funcs · 98.7% lines** |
-| `src/lib/simulation/**` | 95% lines, 90% branches        | 100% lines · 98% branches                                |
-| `src/lib/nav/**`        | 95% lines, 90% branches        | 99% lines · 96% branches                                 |
-| `src/lib/ai/guards.ts`  | 95% lines, 90% branches        | 100% lines                                               |
+| `src/lib/simulation/**` | 95% lines, 90% branches        | 100% lines · 98% branches                                    |
+| `src/lib/nav/**`        | 95% lines, 90% branches        | 99% lines · 96% branches                                     |
+| `src/lib/ai/guards.ts`  | 95% lines, 90% branches        | 100% lines                                                   |
 
 `src/lib/ai/geminiProvider.ts` is excluded from coverage (it requires a live API key); every functional path is covered through the interface-identical MockProvider. UI feature folders are exercised by the component and e2e layers rather than counted in the `src/lib` coverage gate.
 

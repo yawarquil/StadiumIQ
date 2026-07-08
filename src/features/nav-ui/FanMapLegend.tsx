@@ -17,9 +17,11 @@ export function FanMapLegend() {
       </span>
       {HEAT_BUCKETS.map((bucket) => (
         <span key={bucket.id} className="inline-flex items-center gap-1.5">
-          <svg width={16} height={12} aria-hidden="true" className="shrink-0">
-            <rect width={16} height={12} rx={3} fill={bucket.fill} />
-          </svg>
+          <span
+            aria-hidden="true"
+            className="h-3 w-4 shrink-0 rounded-[3px]"
+            style={{ background: bucket.fill }}
+          />
           <span className="font-mono">{bucket.rangeLabel}</span>
         </span>
       ))}

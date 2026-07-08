@@ -4,13 +4,13 @@ All numbers below are **measured**, not estimated: Lighthouse 12 via the Playwri
 
 ## Before → after (this performance pass)
 
-| Fix | Metric | Before | After |
-| --- | --- | --- | --- |
-| Render the ops dashboard shell immediately + same-height queue-board skeleton (`OpsDashboard.tsx`, `GateQueueBoard.tsx`) | `/ops` desktop Performance / CLS | **97 / 0.108** | **100 / 0.038** |
-| Stop preloading the Arabic font on non-Arabic pages (`preload: false`, `layout.tsx`) | Font preloads on `/` (English) | 3 files (~234 KB, incl. 166 KB Arabic) | 2 files (~68 KB); Arabic on-demand |
-| ↳ same fix | `/` mobile Performance / LCP | 88 / 3.0 s | **93 / 2.3 s** |
-| ↳ same fix | `/assistant` mobile Performance / LCP | 81 / 4.1 s | **88 / 3.6 s** |
-| Extend the first-load JS budget gate to every route (`perf-measure.spec.ts`) | Routes budget-enforced in CI | 6 | **11 (all)** |
+| Fix                                                                                                                      | Metric                                | Before                                 | After                              |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- | -------------------------------------- | ---------------------------------- |
+| Render the ops dashboard shell immediately + same-height queue-board skeleton (`OpsDashboard.tsx`, `GateQueueBoard.tsx`) | `/ops` desktop Performance / CLS      | **97 / 0.108**                         | **100 / 0.038**                    |
+| Stop preloading the Arabic font on non-Arabic pages (`preload: false`, `layout.tsx`)                                     | Font preloads on `/` (English)        | 3 files (~234 KB, incl. 166 KB Arabic) | 2 files (~68 KB); Arabic on-demand |
+| ↳ same fix                                                                                                               | `/` mobile Performance / LCP          | 88 / 3.0 s                             | **93 / 2.3 s**                     |
+| ↳ same fix                                                                                                               | `/assistant` mobile Performance / LCP | 81 / 4.1 s                             | **88 / 3.6 s**                     |
+| Extend the first-load JS budget gate to every route (`perf-measure.spec.ts`)                                             | Routes budget-enforced in CI          | 6                                      | **11 (all)**                       |
 
 No route ever exceeded the 250 KB budget, so no code-splitting was required (see the table below); the wins above came from eliminating a layout shift and an unnecessary font preload.
 
@@ -45,16 +45,16 @@ CHROME_PATH=<playwright chromium> npx lighthouse@12 http://localhost:3000/ \
 
 `e2e/perf-measure.spec.ts` fails the build if **any** route's render-critical JS exceeds the 250 KB budget from the brief. "Render-critical" = scripts the browser fetches to render the route (`initiatorType === "script"`), excluding `<link rel="prefetch">` chunks for other routes — the accounting Next's own "First Load JS" uses. Measured via `PerformanceResourceTiming.encodedBodySize` (real bytes over the wire). The gate now covers all 11 routes (public, staff-only with a session, and volunteer):
 
-| Route | Render-critical first-load JS |
-| --- | --- |
-| `/login` | 241 KB |
-| `/ops/ask` | 243 KB |
-| `/ops/announcements` | 244 KB |
-| `/volunteer` | 245 KB |
-| `/ops/incidents` | 246 KB |
-| `/`, `/assistant`, `/navigate`, `/match`, `/food`, `/ops` | 250 KB |
+| Route                                                     | Render-critical first-load JS |
+| --------------------------------------------------------- | ----------------------------- |
+| `/login`                                                  | 241 KB                        |
+| `/ops/ask`                                                | 243 KB                        |
+| `/ops/announcements`                                      | 244 KB                        |
+| `/volunteer`                                              | 245 KB                        |
+| `/ops/incidents`                                          | 246 KB                        |
+| `/`, `/assistant`, `/navigate`, `/match`, `/food`, `/ops` | 250 KB                        |
 
-Every route is under budget. The fan/ops shell sits at 249.97 KiB (rounds to 250) — deliberately **at** the ceiling: the shared chunk carries react, **zod ~63 KB gzip** (the validation seam — every API body, env, LLM structured output and SSE frame; ADR 0008) and the six-locale i18n dictionaries + knowledge base ~38 KB, all amortized (downloaded once, cached across routes). Because the shell is at the line, deferring zod off first-load (~63 KB potential, tracked) is the headroom lever if more shared code is added; it is not pursued here because the budget is met and zod is a documented security control.
+Every route is under budget. The fan/ops shell measures ≈250.0 KB (±0.1 KB build-to-build gzip variance; the CI gate applies to the rounded value) — deliberately **at** the ceiling: the shared chunk carries react, **zod ~63 KB gzip** (the validation seam — every API body, env, LLM structured output and SSE frame; ADR 0008) and the six-locale i18n dictionaries + knowledge base ~38 KB, all amortized (downloaded once, cached across routes). Because the shell is at the line, deferring zod off first-load (~63 KB potential, tracked) is the headroom lever if more shared code is added; it is not pursued here because the budget is met and zod is a documented security control.
 
 ## Verifications requested in this pass
 

@@ -54,7 +54,7 @@
 
 1. JWTs carried no `iss`/`aud` — a token minted by any other app sharing the secret would verify. → Pinned + verified + negative-tested (`src/lib/auth/session.ts`).
 2. Login throttle was IP-only — distributed guessing could target one account. → Added the per-account dimension with its own limiter.
-3. The secret scan missed a leaked *real* `AUTH_SECRET` (it only knew the dev fallback literal). → Now greps live env values too.
+3. The secret scan missed a leaked _real_ `AUTH_SECRET` (it only knew the dev fallback literal). → Now greps live env values too.
 4. E2E helper design was one bad rebase away from tripping its own auth limits (a real login per test). → One real login per role, cookie reuse (`e2e/helpers/auth.ts`).
 5. `x-forwarded-for` trust — mitigated (first hop only) and documented as a demo boundary; production path (trusted proxy config) recorded in `SECURITY.md`.
 
@@ -91,7 +91,7 @@
 - **Determinism is asserted, not hoped:** two runs from seed 2026 must be byte-identical; occupancy can never exceed capacity across a full simulated day (`src/lib/simulation/engine.test.ts`).
 - **The four brief-mandated journeys** live in `e2e/`: Español concierge answer; staff login → alert → acknowledge; accessible route (elevator steps present, stairs absent); PA compose → 6-locale broadcast → Arabic RTL on the fan surface.
 - **The demo is itself a test** — `e2e/finale-walkthrough.spec.ts` runs the tour unattended and asserts the alert + mitigation with **zero console errors**; `e2e/fan-matchday.spec.ts` now watches the 52′ surge fire the **multilingual PA broadcast** on a fan surface (47s of scripted arc).
-- Adversarial tests: forged JWTs (foreign issuer/audience/role), injection attacks *and* benign look-alikes, zod unknown-key rejection, rate-limit 429s (AI per-session, login per-IP), i18n key-tree + placeholder parity across all six locales, localized copilot suggestions routed per-locale.
+- Adversarial tests: forged JWTs (foreign issuer/audience/role), injection attacks _and_ benign look-alikes, zod unknown-key rejection, rate-limit 429s (AI per-session, login per-IP), i18n key-tree + placeholder parity across all six locales, localized copilot suggestions routed per-locale.
 
 **Round 1 weakest findings → all fixed**
 

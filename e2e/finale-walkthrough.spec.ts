@@ -8,7 +8,9 @@ import { expect, test } from "@playwright/test";
  */
 test("finale demo tells the operational story with zero console errors", async ({ page }) => {
   const errors: string[] = [];
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
   page.on("pageerror", (e) => errors.push("PAGEERROR " + e.message));
 
   // Staff session, then launch the guided tour on the dashboard.

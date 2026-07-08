@@ -48,8 +48,22 @@ export function FanMap({ route, fromId, onPickStart }: FanMapProps) {
           <pattern id="heat-dots" width={6} height={6} patternUnits="userSpaceOnUse">
             <circle cx={3} cy={3} r={0.9} fill="#ffffff" fillOpacity={0.35} />
           </pattern>
-          <pattern id="heat-hatch" width={7} height={7} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1={0} y1={0} x2={0} y2={7} stroke="#ffffff" strokeOpacity={0.4} strokeWidth={1.6} />
+          <pattern
+            id="heat-hatch"
+            width={7}
+            height={7}
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <line
+              x1={0}
+              y1={0}
+              x2={0}
+              y2={7}
+              stroke="#ffffff"
+              strokeOpacity={0.4}
+              strokeWidth={1.6}
+            />
           </pattern>
         </defs>
 
@@ -68,7 +82,12 @@ export function FanMap({ route, fromId, onPickStart }: FanMapProps) {
           <FanZone
             key={quadrant.concourseId}
             zoneId={quadrant.concourseId}
-            d={sectorPath(CONCOURSE_RADII.inner, CONCOURSE_RADII.outer, quadrant.startDeg, quadrant.endDeg)}
+            d={sectorPath(
+              CONCOURSE_RADII.inner,
+              CONCOURSE_RADII.outer,
+              quadrant.startDeg,
+              quadrant.endDeg,
+            )}
             labelAt={polarPoint(CONCOURSE_LABEL_RADIUS, quadrant.labelAngle)}
           />
         ))}
@@ -92,9 +111,26 @@ export function FanMap({ route, fromId, onPickStart }: FanMapProps) {
 const PitchChrome = memo(function PitchChrome() {
   return (
     <g aria-hidden="true">
-      <circle r={170} fill="none" stroke="var(--line)" strokeWidth={0.8} strokeDasharray="3 6" opacity={0.7} />
+      <circle
+        r={170}
+        fill="none"
+        stroke="var(--line)"
+        strokeWidth={0.8}
+        strokeDasharray="3 6"
+        opacity={0.7}
+      />
       <circle r={144} fill="none" stroke="var(--line)" strokeWidth={0.6} opacity={0.4} />
-      <rect x={-52} y={-33} width={104} height={66} rx={4} fill="var(--brand)" stroke="#ffffff" strokeOpacity={0.25} strokeWidth={1} />
+      <rect
+        x={-52}
+        y={-33}
+        width={104}
+        height={66}
+        rx={4}
+        fill="var(--brand)"
+        stroke="#ffffff"
+        strokeOpacity={0.25}
+        strokeWidth={1}
+      />
       <g stroke="#ffffff" strokeOpacity={0.5} strokeWidth={1} fill="none">
         <line x1={0} y1={-33} x2={0} y2={33} />
         <circle r={11} />

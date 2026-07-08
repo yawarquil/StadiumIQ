@@ -31,7 +31,6 @@ const chatBodySchema = z.strictObject({
     .default([]),
 });
 
-
 /**
  * Streaming concierge chat.
  * Pipeline: rate limit → zod body validation → sanitize → injection guards

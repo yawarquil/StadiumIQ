@@ -68,10 +68,15 @@ const answerThresholdScan: AskOpsIntent = ({ question, locale, context, dict, te
     return { answer: formatMessage(templates.askNoneOver, { pct: threshold }) };
   }
   return {
-    answer: formatMessage(templates.askOver, { pct: threshold, list: listZones(locale, hot.slice(0, 6)) }),
+    answer: formatMessage(templates.askOver, {
+      pct: threshold,
+      list: listZones(locale, hot.slice(0, 6)),
+    }),
     chart: {
       title: `> ${threshold}%`,
-      bars: hot.slice(0, 8).map((zone) => ({ label: zoneDisplayName(dict, zone.id), value: zone.pct })),
+      bars: hot
+        .slice(0, 8)
+        .map((zone) => ({ label: zoneDisplayName(dict, zone.id), value: zone.pct })),
     },
   };
 };
@@ -83,12 +88,21 @@ const answerConcessionCompare: AskOpsIntent = ({ text, context, dict, templates 
     stands.length === 0
       ? 0
       : Math.round((stands.reduce((sum, s) => sum + s.waitMinutes, 0) / stands.length) * 10) / 10;
-  const eastMin = average(context.telemetry.concessions.filter((s) => s.concourse === "concourse-e"));
-  const westMin = average(context.telemetry.concessions.filter((s) => s.concourse === "concourse-w"));
+  const eastMin = average(
+    context.telemetry.concessions.filter((s) => s.concourse === "concourse-e"),
+  );
+  const westMin = average(
+    context.telemetry.concessions.filter((s) => s.concourse === "concourse-w"),
+  );
   const eastName = zoneDisplayName(dict, "concourse-e");
   const westName = zoneDisplayName(dict, "concourse-w");
   return {
-    answer: formatMessage(templates.askCompare, { a: eastName, aMin: eastMin, b: westName, bMin: westMin }),
+    answer: formatMessage(templates.askCompare, {
+      a: eastName,
+      aMin: eastMin,
+      b: westName,
+      bMin: westMin,
+    }),
     chart: {
       title: "min",
       bars: [
@@ -138,12 +152,18 @@ const answerQueues: AskOpsIntent = ({ text, context, dict, templates }) => {
     answer: formatMessage(templates.askBusiest, {
       list: sorted
         .slice(0, 4)
-        .map((g) => `${zoneDisplayName(dict, g.gateId)} ${g.predictedWaitMinutes} ${dict.common.minutesShort}`)
+        .map(
+          (g) =>
+            `${zoneDisplayName(dict, g.gateId)} ${g.predictedWaitMinutes} ${dict.common.minutesShort}`,
+        )
         .join(" · "),
     }),
     chart: {
       title: dict.common.minutesShort,
-      bars: sorted.map((g) => ({ label: zoneDisplayName(dict, g.gateId), value: g.predictedWaitMinutes })),
+      bars: sorted.map((g) => ({
+        label: zoneDisplayName(dict, g.gateId),
+        value: g.predictedWaitMinutes,
+      })),
     },
   };
 };

@@ -14,6 +14,18 @@ const chatStreamEventSchema = z.object({
 /** One decoded server-sent event from the concierge chat stream. */
 export type ChatStreamEvent = z.infer<typeof chatStreamEventSchema>;
 
+/** Parse one raw SSE frame's data line into a validated event (null = skip). */
+function parseFrame(frame: string): ChatStreamEvent | null {
+  const dataLine = frame.split("\n").find((line) => line.startsWith("data: "));
+  if (!dataLine) return null;
+  try {
+    const parsed = chatStreamEventSchema.safeParse(JSON.parse(dataLine.slice(6)));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null; // Malformed frame -- skip.
+  }
+}
+
 /** Parse "data: {...}\n\n" frames from a streaming response body. */
 export async function* readChatStream(response: Response): AsyncGenerator<ChatStreamEvent> {
   const reader = response.body?.getReader();
@@ -31,15 +43,8 @@ export async function* readChatStream(response: Response): AsyncGenerator<ChatSt
       while (separatorIndex !== -1) {
         const frame = buffer.slice(0, separatorIndex);
         buffer = buffer.slice(separatorIndex + 2);
-        const dataLine = frame.split("\n").find((line) => line.startsWith("data: "));
-        if (dataLine) {
-          try {
-            const parsed = chatStreamEventSchema.safeParse(JSON.parse(dataLine.slice(6)));
-            if (parsed.success) yield parsed.data;
-          } catch {
-            // Malformed frame — skip.
-          }
-        }
+        const event = parseFrame(frame);
+        if (event) yield event;
         separatorIndex = buffer.indexOf("\n\n");
       }
     }

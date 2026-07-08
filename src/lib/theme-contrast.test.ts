@@ -82,7 +82,9 @@ function contrastRatio(a: string, b: string): number {
 }
 
 /** The text/background pairings the chrome actually renders. */
-function pairs(t: Theme): readonly { readonly name: string; readonly fg: string; readonly bg: string }[] {
+function pairs(
+  t: Theme,
+): readonly { readonly name: string; readonly fg: string; readonly bg: string }[] {
   return [
     { name: "fg on surface", fg: t.fg, bg: t.surface },
     { name: "fg on bg", fg: t.fg, bg: t.bg },

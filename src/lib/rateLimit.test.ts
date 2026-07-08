@@ -61,9 +61,8 @@ describe("createRateLimiter (token bucket)", () => {
 
 describe("process-wide limiter singletons", () => {
   it("hand back the same instance per scope, and distinct instances across scopes", async () => {
-    const { getAiRateLimiter, getLoginRateLimiter, getAccountLoginRateLimiter } = await import(
-      "./rateLimit"
-    );
+    const { getAiRateLimiter, getLoginRateLimiter, getAccountLoginRateLimiter } =
+      await import("./rateLimit");
     expect(getAiRateLimiter()).toBe(getAiRateLimiter());
     expect(getLoginRateLimiter()).toBe(getLoginRateLimiter());
     expect(getAccountLoginRateLimiter()).toBe(getAccountLoginRateLimiter());

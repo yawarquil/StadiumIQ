@@ -8,11 +8,7 @@ import { type z } from "zod";
  */
 
 /** Uniform error response: a machine-readable code and matching HTTP status. */
-export function jsonError(
-  code: string,
-  status: number,
-  headers?: HeadersInit,
-): NextResponse {
+export function jsonError(code: string, status: number, headers?: HeadersInit): NextResponse {
   return NextResponse.json({ error: code }, { status, ...(headers ? { headers } : {}) });
 }
 
@@ -25,7 +21,8 @@ export function rateLimited(retryAfterSeconds: number): NextResponse {
 }
 
 /** Discriminated result of parsing a request body: data on success, a ready-to-return response on failure. */
-export type ParsedBody<T> = { readonly ok: true; readonly data: T } | { readonly ok: false; readonly error: NextResponse };
+export type ParsedBody<T> =
+  { readonly ok: true; readonly data: T } | { readonly ok: false; readonly error: NextResponse };
 
 /**
  * Read and validate a JSON request body against a zod schema, collapsing the

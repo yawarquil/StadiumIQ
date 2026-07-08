@@ -28,9 +28,7 @@ export function RouteDirections({
           eta: route.etaMinutes,
         })}
       </p>
-      {congested && (
-        <p className="text-xs font-medium text-warn">{dict.navigate.congestionNote}</p>
-      )}
+      {congested && <p className="text-xs font-medium text-warn">{dict.navigate.congestionNote}</p>}
       <ol className="flex flex-col gap-1.5">
         {buildSteps(route).map((step, index) => {
           const node = nodeById(step.nodeId);
@@ -55,7 +53,11 @@ export function RouteDirections({
                   className="mt-0.5 shrink-0 text-pitch rtl:-scale-x-100"
                 />
               ) : (
-                <Footprints size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-fg-subtle" />
+                <Footprints
+                  size={15}
+                  aria-hidden="true"
+                  className="mt-0.5 shrink-0 text-fg-subtle"
+                />
               )}
               {formatMessage(template, { place, distance: step.distanceM })}
             </li>

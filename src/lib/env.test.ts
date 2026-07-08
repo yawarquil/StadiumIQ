@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { DEV_FALLBACK_AUTH_SECRET, parseEnv } from "./env";
+import { describe, expect, it, vi } from "vitest";
+import { DEV_FALLBACK_AUTH_SECRET, parseEnv, warnIfFallbackSecretInProduction } from "./env";
 
 describe("parseEnv", () => {
   it("boots into mock AI mode with zero configuration", () => {
@@ -52,5 +52,19 @@ describe("parseEnv", () => {
     const env = parseEnv({ NODE_ENV: "production" });
 
     expect(env.isProduction).toBe(true);
+  });
+});
+
+describe("warnIfFallbackSecretInProduction", () => {
+  it("warns once when production runs on the fallback secret, stays silent otherwise", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    warnIfFallbackSecretInProduction(parseEnv({ NODE_ENV: "production" }));
+    expect(spy).toHaveBeenCalledOnce();
+    spy.mockClear();
+    warnIfFallbackSecretInProduction(
+      parseEnv({ NODE_ENV: "production", AUTH_SECRET: "x".repeat(32) }),
+    );
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });

@@ -75,7 +75,10 @@ export function useConcessionCart(): ConcessionCart {
   const placeOrder = (): void => {
     if (!stand || lines.length === 0) return;
     orderSeq.current += 1;
-    setConfirmation({ code: orderConfirmationCode(stand.id, orderSeq.current), minutes: pickupMinutes ?? 5 });
+    setConfirmation({
+      code: orderConfirmationCode(stand.id, orderSeq.current),
+      minutes: pickupMinutes ?? 5,
+    });
     setCart({});
   };
 

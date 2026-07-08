@@ -61,3 +61,16 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
 
 /** The app-wide configuration, parsed once at module load. */
 export const env: AppEnv = parseEnv(process.env);
+
+/**
+ * Fail loud (not silent) when a production deployment runs on the public demo
+ * fallback: sessions are then signed with a known key. Called once at boot.
+ */
+export function warnIfFallbackSecretInProduction(config: AppEnv): void {
+  if (config.isProduction && config.usingFallbackAuthSecret) {
+    console.error(
+      "[security] AUTH_SECRET is not set -- demo fallback in use. Set a 32+ char AUTH_SECRET for production sessions.",
+    );
+  }
+}
+warnIfFallbackSecretInProduction(env);
