@@ -4,7 +4,7 @@
 
 **Smart Stadiums & Tournament Operations** · one Next.js app · three role surfaces (Fan · Ops · Volunteer) · deterministic simulated telemetry (seed 2026) · a mock-first GenAI layer that boots with **zero configuration**
 
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![CI](https://github.com/yawarquil/StadiumIQ/actions/workflows/ci.yml/badge.svg)](https://github.com/yawarquil/StadiumIQ/actions/workflows/ci.yml)
 ![coverage](https://img.shields.io/badge/coverage-98%25%20stmts-brightgreen)
 ![unit tests](https://img.shields.io/badge/unit%20tests-363%20passing-brightgreen)
 ![e2e](https://img.shields.io/badge/e2e-60%20passing%20(prod%20build)-brightgreen)
@@ -18,7 +18,7 @@
 
 > **Demo context:** the FIFA World Cup 2026 Final at MetLife Stadium (capacity 82,500), July 19 2026. Every number on screen is a **clearly-labeled deterministic simulation** — _"Simulated telemetry · seed 2026."_ StadiumIQ never claims live FIFA or stadium data.
 
-- **Live URL:** _add after deploying_ — the app is deploy-ready (one Next.js app, no external services). [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/OWNER/REPO)
+- **Live URL:** _add after deploying_ — the app is deploy-ready (one Next.js app, no external services). [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fyawarquil%2FStadiumIQ&env=GEMINI_API_KEY,AUTH_SECRET&envDescription=Both%20optional%3A%20GEMINI_API_KEY%20enables%20real%20Gemini%20AI%20(blank%20%3D%20offline%20mock%20mode)%3B%20AUTH_SECRET%20(32%2B%20chars)%20signs%20production%20sessions&envLink=https%3A%2F%2Fgithub.com%2Fyawarquil%2FStadiumIQ%2Fblob%2Fmain%2FSECURITY.md&project-name=stadiumiq&repository-name=StadiumIQ)
 - **Fan surface needs no login.** Open `/` and everything a spectator uses works immediately. Staff/volunteer surfaces use the one-click demo logins below.
 
 ---
