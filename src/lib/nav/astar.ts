@@ -9,6 +9,7 @@ import { neighborsOf, nodeById, type EdgeMode, type NavNode } from "./graph";
  * A* returns true shortest paths under the live congestion snapshot.
  */
 
+/** Routing knobs: accessible-only and the live congestion weights. */
 export interface RouteOptions {
   /** Skip stairs edges entirely; elevators/ramps keep the graph connected. */
   readonly accessible?: boolean;
@@ -16,6 +17,7 @@ export interface RouteOptions {
   readonly congestion?: Readonly<Partial<Record<ZoneId, number>>>;
 }
 
+/** One traversed edge in a computed route. */
 export interface RouteEdge {
   readonly from: string;
   readonly to: string;
@@ -24,6 +26,7 @@ export interface RouteEdge {
   readonly zone: ZoneId;
 }
 
+/** A computed route: ordered edges plus total distance and ETA. */
 export interface RouteResult {
   readonly nodeIds: readonly string[];
   readonly edges: readonly RouteEdge[];

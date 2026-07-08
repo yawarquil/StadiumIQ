@@ -11,6 +11,7 @@ const chatStreamEventSchema = z.object({
   code: z.string().optional(),
 });
 
+/** One decoded server-sent event from the concierge chat stream. */
 export type ChatStreamEvent = z.infer<typeof chatStreamEventSchema>;
 
 /** Parse "data: {...}\n\n" frames from a streaming response body. */

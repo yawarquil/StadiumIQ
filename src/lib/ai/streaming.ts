@@ -7,12 +7,15 @@
  * so users never see the answer restart.
  */
 
+/** Why a guarded stream ended early (timeout, provider, aborted). */
 export type StreamErrorCode = "timeout" | "provider" | "aborted";
 
+/** A chunk of streamed text or a terminal typed error. */
 export type StreamEvent =
   | { readonly type: "chunk"; readonly text: string }
   | { readonly type: "error"; readonly code: StreamErrorCode };
 
+/** Timeout/retry/abort controls wrapping a provider stream. */
 export interface GuardOptions {
   /** Max quiet time between chunks. */
   readonly timeoutMs: number;

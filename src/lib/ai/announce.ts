@@ -12,6 +12,7 @@ import { z } from "zod";
  * mock on validation failure).
  */
 
+/** Runtime guard for PA translation output before it can be broadcast. */
 export const announceResultSchema = z.strictObject({
   translations: z.strictObject({
     en: z.string().min(1),
@@ -27,6 +28,7 @@ export const announceResultSchema = z.strictObject({
   }),
 });
 
+/** Six-locale PA translation plus its tone-check verdict. */
 export type AnnounceResult = z.infer<typeof announceResultSchema>;
 
 type Translations = AnnounceResult["translations"];

@@ -6,6 +6,7 @@ import { type Locale } from "@/lib/i18n/types";
  * clients inside the shared telemetry SSE frames — one connection app-wide.
  */
 
+/** A broadcast PA announcement in all six locales. */
 export interface Announcement {
   readonly id: string;
   /** Sim minute at broadcast time (for display alongside the match clock). */
@@ -25,6 +26,7 @@ function getState(): { list: Announcement[]; nextId: number } {
   return store.__stadiumiqAnnouncements;
 }
 
+/** Record a new broadcast (capped ring buffer, newest-first). */
 export function addAnnouncement(
   simMinute: number,
   translations: Readonly<Record<Locale, string>>,

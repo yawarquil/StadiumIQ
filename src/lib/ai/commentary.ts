@@ -8,6 +8,7 @@ import { type MatchEvent, type MatchTeam } from "@/lib/simulation/timeline";
  * {team}/{player} slot the UI fills.
  */
 
+/** Voice the match commentary is rendered in (neutral, hype, tactical). */
 export type CommentaryPersona = "neutral" | "hype" | "tactical";
 
 type TemplateMap = Partial<Record<MatchEvent["type"], Record<CommentaryPersona, string>>>;

@@ -1,6 +1,7 @@
 // German dictionary for StadiumIQ.
 import { type Dictionary } from "./en";
 
+/** German translation of the canonical English key tree. */
 export const de: Dictionary = {
   common: {
     appName: "StadiumIQ",

@@ -8,6 +8,7 @@ import { useI18n } from "@/components/i18n/LocaleProvider";
 
 /** The volunteer's assigned post, provided by the layout from the session. */
 const PostContext = createContext<string>("gate-c");
+/** Read the volunteer's assigned post from context. */
 export const useVolunteerPost = (): string => useContext(PostContext);
 
 /** Dark chrome for the Volunteer Hub (shares the ops control-room register). */

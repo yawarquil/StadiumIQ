@@ -19,6 +19,7 @@ const notoSansArabic = Noto_Sans_Arabic({
   display: "swap",
 });
 
+/** Site-wide metadata and title template. */
 export const metadata: Metadata = {
   title: {
     default: "StadiumIQ — Smart Stadium & Tournament Operations",
@@ -28,6 +29,7 @@ export const metadata: Metadata = {
     "AI nerve center for the FIFA World Cup 2026 Final at MetLife Stadium: dynamic crowd management, smart indoor navigation, real-time decision support and multilingual assistance. All telemetry is a deterministic simulation.",
 };
 
+/** Root layout mounting fonts and the app providers. */
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" className={`${archivo.variable} ${notoSansArabic.variable} h-full antialiased`}>

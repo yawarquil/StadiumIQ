@@ -6,6 +6,7 @@
  * readable for color-blind users (WCAG 1.4.1).
  */
 
+/** A density band with its color and accessible label. */
 export interface HeatBucket {
   readonly id: "calm" | "moderate" | "elevated" | "high" | "severe";
   readonly minPct: number;
@@ -15,6 +16,7 @@ export interface HeatBucket {
   readonly rangeLabel: string;
 }
 
+/** The ordered density bands for the heatmap legend. */
 export const HEAT_BUCKETS: readonly HeatBucket[] = [
   { id: "calm", minPct: 0, fill: "#166534", pattern: "none", rangeLabel: "0–39%" },
   { id: "moderate", minPct: 40, fill: "#a16207", pattern: "none", rangeLabel: "40–59%" },
@@ -23,6 +25,7 @@ export const HEAT_BUCKETS: readonly HeatBucket[] = [
   { id: "severe", minPct: 90, fill: "#7f1d1d", pattern: "hatch", rangeLabel: "90%+" },
 ];
 
+/** Pick the density band an occupancy percentage falls into. */
 export function bucketFor(pct: number): HeatBucket {
   let match = HEAT_BUCKETS[0];
   for (const bucket of HEAT_BUCKETS) {

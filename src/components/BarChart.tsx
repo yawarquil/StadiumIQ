@@ -6,11 +6,13 @@
  * decoration over data, never the only channel.
  */
 
+/** Data for the hand-rolled, dependency-free bar chart. */
 export interface BarChartData {
   readonly title: string;
   readonly bars: readonly { readonly label: string; readonly value: number }[];
 }
 
+/** Accessible SVG bar chart for copilot answers (no chart library). */
 export function BarChart({ data }: { readonly data: BarChartData }) {
   const max = Math.max(1, ...data.bars.map((bar) => bar.value));
 

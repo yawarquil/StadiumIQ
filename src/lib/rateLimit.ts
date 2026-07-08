@@ -7,6 +7,7 @@
  * running multiple instances.
  */
 
+/** Token-bucket configuration: burst capacity and refill rate. */
 export interface RateLimiterOptions {
   /** Bucket size — the largest allowed burst. */
   readonly capacity: number;
@@ -15,6 +16,7 @@ export interface RateLimiterOptions {
   readonly now?: () => number;
 }
 
+/** Outcome of one rate-limit check: allowed plus retry hint. */
 export interface RateCheck {
   readonly allowed: boolean;
   /** Seconds to wait before the next request would succeed (0 when allowed). */
@@ -22,10 +24,12 @@ export interface RateCheck {
   readonly remaining: number;
 }
 
+/** A keyed token-bucket limiter. */
 export interface RateLimiter {
   check(key: string): RateCheck;
 }
 
+/** Build an in-memory token-bucket limiter (clock injectable for tests). */
 export function createRateLimiter(options: RateLimiterOptions): RateLimiter {
   const now = options.now ?? Date.now;
   const buckets = new Map<string, { tokens: number; lastRefillMs: number }>();

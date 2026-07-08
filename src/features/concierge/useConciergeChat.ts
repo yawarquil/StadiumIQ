@@ -10,6 +10,7 @@ import { readChatStream } from "./sseClient";
  * nothing is persisted — see SECURITY.md).
  */
 
+/** One message in the concierge transcript (user or assistant). */
 export interface ConciergeMessage {
   readonly id: string;
   readonly role: "user" | "assistant";
@@ -33,6 +34,7 @@ function makeId(): string {
   return `msg-${nextId}`;
 }
 
+/** Streaming concierge chat state machine, isolated from its view. */
 export function useConciergeChat(): ConciergeChatApi {
   const { locale } = useI18n();
   const [messages, setMessages] = useState<readonly ConciergeMessage[]>([]);

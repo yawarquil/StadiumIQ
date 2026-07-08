@@ -1,6 +1,7 @@
 // Portuguese (Brazilian) dictionary for StadiumIQ.
 import { type Dictionary } from "./en";
 
+/** Portuguese translation of the canonical English key tree. */
 export const pt: Dictionary = {
   common: {
     appName: "StadiumIQ",

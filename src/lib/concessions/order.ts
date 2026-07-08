@@ -9,11 +9,13 @@ import { type TelemetrySnapshot } from "@/lib/telemetry/types";
 /** Minimum prep time even at an empty stand. */
 const PREP_FLOOR_MINUTES = 5;
 
+/** One line of a concession order: item price and quantity. */
 export interface CartLine {
   readonly priceUsd: number;
   readonly quantity: number;
 }
 
+/** Total price of a cart in whole dollars. */
 export function cartTotal(lines: readonly CartLine[]): number {
   return lines.reduce((sum, line) => sum + line.priceUsd * line.quantity, 0);
 }

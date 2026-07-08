@@ -14,8 +14,10 @@ import { zoneDisplayName } from "@/lib/i18n/placeNames";
  * unannounced alert. Visually hidden; role="status" (polite).
  */
 
+/** Minimum gap between polite live-region updates, so SR users aren't flooded. */
 export const ANNOUNCE_INTERVAL_MS = 30_000;
 
+/** Throttled aria-live region announcing the newest telemetry change. */
 export function LiveAnnouncer() {
   const dict = useDict();
   const alerts = useTelemetryStore((state) => state.alerts);

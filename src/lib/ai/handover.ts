@@ -10,11 +10,13 @@ import { MOCK_TEMPLATES } from "./mockTemplates";
  * recommendation. Structured so the UI renders it fully localized.
  */
 
+/** One occupancy sample the handover briefing summarizes. */
 export interface HistorySample {
   readonly minute: number;
   readonly zonesPct: Readonly<Record<string, number>>;
 }
 
+/** The shift-handover briefing: peaks, incidents and a recommendation. */
 export interface HandoverBriefing {
   readonly fromMinute: number;
   readonly toMinute: number;

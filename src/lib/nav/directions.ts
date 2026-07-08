@@ -8,8 +8,10 @@ import { nodeById, nodesByKind, type NavNode, type NodeKind } from "./graph";
  * into all six locales.
  */
 
+/** Kind of turn-by-turn step (start, walk, stairs, elevator, ramp, arrive). */
 export type StepKind = "start" | "walk" | "stairs" | "elevator" | "ramp" | "arrive";
 
+/** One localized turn-by-turn direction step. */
 export interface DirectionStep {
   readonly kind: StepKind;
   /** Node reached by this step (origin node for "start"). */
@@ -37,6 +39,7 @@ export function buildSteps(route: RouteResult): readonly DirectionStep[] {
   ];
 }
 
+/** Nearest point-of-interest plus the route that reaches it. */
 export interface NearestPoiResult {
   readonly node: NavNode;
   readonly route: RouteResult;

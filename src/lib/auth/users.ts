@@ -8,8 +8,10 @@ import bcrypt from "bcryptjs";
  * exactly like production credentials would be, so the auth path is real.
  */
 
+/** Authorization role gating the ops and volunteer surfaces. */
 export type Role = "staff" | "volunteer";
 
+/** A seeded demo account (bcrypt-hashed) standing in for a real IdP. */
 export interface DemoUser {
   readonly email: string;
   readonly name: string;

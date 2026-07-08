@@ -13,8 +13,10 @@ import {
  * the SVG viewBox maps meters 1:1.
  */
 
+/** SVG viewBox for the whole stadium plan. */
 export const MAP_VIEWBOX = "-238 -226 476 452";
 
+/** Precomputed arc geometry for drawing one quadrant. */
 export interface QuadrantGeometry {
   readonly direction: Direction;
   readonly bowlId: ZoneId;
@@ -60,11 +62,17 @@ export const QUADRANT_GEOMETRY: readonly QuadrantGeometry[] = [
   },
 ];
 
+/** Inner/outer radii of the seating-bowl ring. */
 export const BOWL_RADII = { inner: 62, outer: 128 } as const;
+/** Inner/outer radii of the concourse ring. */
 export const CONCOURSE_RADII = { inner: 136, outer: 166 } as const;
+/** Radius at which bowl labels are placed. */
 export const BOWL_LABEL_RADIUS = 95;
+/** Radius at which concourse labels are placed. */
 export const CONCOURSE_LABEL_RADIUS = 151;
+/** Radius at which gate markers sit. */
 export const GATE_RADIUS = 184;
+/** Radius at which gate labels are placed. */
 export const GATE_LABEL_RADIUS = 208;
 
 /** Annular sector path (used for bowl quadrants and concourse segments). */

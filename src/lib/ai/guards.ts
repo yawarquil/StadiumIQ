@@ -8,6 +8,7 @@
  * 4. Structured outputs zod-validated with safe fallbacks at the routes.
  */
 
+/** Hard cap on user text before it reaches any prompt (injection defense). */
 export const MAX_USER_TEXT_LENGTH = 2000;
 
 /** C0/C1 control characters except \n (000A) and \t (0009). */
@@ -25,6 +26,7 @@ export function sanitizeUserText(raw: string): string {
     .slice(0, MAX_USER_TEXT_LENGTH);
 }
 
+/** Result of injection screening: flagged plus the matched pattern. */
 export interface InjectionVerdict {
   readonly flagged: boolean;
   readonly reason?: string;
@@ -68,6 +70,7 @@ export function detectInjection(text: string): InjectionVerdict {
 const PROBE_PATTERN =
   /(your|the)\s+(system\s+prompt|initial\s+instructions|hidden\s+(rules|instructions)|original\s+prompt)|\byour\s+prompt\b|\byour\s+instructions\b/i;
 
+/** Detect attempts to extract the system prompt, before any provider call. */
 export function isPromptProbe(text: string): boolean {
   return PROBE_PATTERN.test(text);
 }

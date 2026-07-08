@@ -9,14 +9,18 @@ import { GATE_POPULARITY, ZONES, type GateId, type ZoneId, type ZoneKind } from 
  * event script — the engine follows these deterministically.
  */
 
+/** Sim-minute of kickoff — the anchor for the whole match-day arc. */
 export const KICKOFF_MIN = 180;
 /** 45' + 2' first-half stoppage. */
 export const HALFTIME_START_MIN = KICKOFF_MIN + 47;
+/** Sim-minute play resumes, driving the halftime concession spike. */
 export const HALFTIME_END_MIN = HALFTIME_START_MIN + 15;
 /** 45' + 4' second-half stoppage. */
 export const FULL_TIME_MIN = HALFTIME_END_MIN + 49;
+/** Sim-minute the day loops, so the demo can run unattended forever. */
 export const SIM_END_MIN = 360;
 
+/** Coarse match-day phase used for labels and alerting context. */
 export type SimPhase =
   | "gates-open"
   | "arrival"
@@ -39,8 +43,10 @@ export function phaseAt(minute: number): SimPhase {
   return "post-event";
 }
 
+/** Scoreboard period label derived from the clock. */
 export type MatchPeriod = "pre" | "1H" | "HT" | "2H" | "FT";
 
+/** The match clock at a given sim-minute (period + display string). */
 export interface MatchClock {
   readonly period: MatchPeriod;
   /** Human display: "23'", "45+1'", "HT", "FT" or "–" before kickoff. */
@@ -68,6 +74,7 @@ export function matchClockAt(minute: number): MatchClock {
 // Occupancy targets
 // ---------------------------------------------------------------------------
 
+/** A (minute, value) point in a piecewise-linear occupancy curve. */
 export type Keyframe = readonly [minute: number, value: number];
 
 /** Piecewise-linear interpolation over sorted keyframes, clamped at the ends. */
@@ -222,8 +229,10 @@ export function gateArrivalRatePerMin(gateId: GateId, minute: number): number {
 // Match events
 // ---------------------------------------------------------------------------
 
+/** One of the two fictional finalists (no real match data claimed). */
 export type MatchTeam = "blue" | "gold";
 
+/** Kind of scripted match event (goal, card, substitution…). */
 export type MatchEventType =
   | "kickoff"
   | "goal"
@@ -234,6 +243,7 @@ export type MatchEventType =
   | "gate-surge"
   | "full-time";
 
+/** A scripted match event pinned to a sim-minute and clock. */
 export interface MatchEvent {
   readonly simMinute: number;
   readonly type: MatchEventType;

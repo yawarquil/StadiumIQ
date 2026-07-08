@@ -25,6 +25,7 @@ export const DEMO_STEP_MS = 350;
 /** Gate C occupancy that triggers the scripted PA broadcast beat. */
 const PA_TRIGGER_PCT = 85;
 
+/** Handle to stop the running finale demo. */
 export interface DemoHandle {
   readonly stop: () => void;
 }

@@ -13,6 +13,7 @@ import { type Locale } from "@/lib/i18n/types";
  * knowledge.test.ts.
  */
 
+/** Topic bucket for a knowledge-base entry. */
 export type KbCategory =
   | "entry"
   | "tickets"
@@ -28,6 +29,7 @@ export type KbCategory =
 /** Locales that require translated content (everything except English). */
 export type TranslatedLocale = Exclude<Locale, "en">;
 
+/** One locale's answer + keywords for a KB entry. */
 export interface KbTranslation {
   /** Localized answer shown to the fan. */
   readonly answer: string;
@@ -35,10 +37,12 @@ export interface KbTranslation {
   readonly keywords: readonly string[];
 }
 
+/** All non-English translations of a KB entry, keyed by locale. */
 export type KbTranslationMap = Readonly<
   Record<string, Readonly<Record<TranslatedLocale, KbTranslation>>>
 >;
 
+/** The English source of a KB entry before translations are merged. */
 export interface KnowledgeEntryBase {
   readonly id: string;
   readonly category: KbCategory;
@@ -48,6 +52,7 @@ export interface KnowledgeEntryBase {
   readonly answerEn: string;
 }
 
+/** The authored English knowledge base grounding the concierge. */
 export const KB_ENTRIES_EN: readonly KnowledgeEntryBase[] = [
   {
     id: "gates-entry",

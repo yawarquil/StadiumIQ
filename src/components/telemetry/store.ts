@@ -11,8 +11,10 @@ import { type TelemetrySnapshot } from "@/lib/telemetry/types";
  * reacts identically regardless of where telemetry comes from.
  */
 
+/** Health of the live telemetry link (live, polling, demo, offline…). */
 export type ConnectionStatus = "connecting" | "live" | "polling" | "offline" | "demo";
 
+/** A threshold breach surfaced to ops, with its ack state. */
 export interface CrowdAlert {
   readonly id: string;
   readonly zoneId: string;
@@ -115,6 +117,7 @@ function deriveAlerts(
   return next.sort((a, b) => b.startedMinute - a.startedMinute).slice(0, MAX_ALERTS);
 }
 
+/** Zustand store holding the latest snapshot, derived alerts and connection state. */
 export const useTelemetryStore = create<TelemetryState>()((set, get) => ({
   snapshot: null,
   connection: "connecting",

@@ -25,6 +25,7 @@ import { gateArrivalRatePerMin, zoneTargetPct } from "./timeline";
 /** Occupancy-fraction samples retained per zone for trend detection. */
 export const HISTORY_LENGTH = 20;
 
+/** Mutable per-tick occupancy state for one zone. */
 export interface ZoneRuntime {
   /** People currently in the zone (never exceeds capacity). */
   readonly occupancy: number;
@@ -32,6 +33,7 @@ export interface ZoneRuntime {
   readonly history: readonly number[];
 }
 
+/** Mutable per-tick queue state for one gate. */
 export interface GateRuntime {
   readonly queueLength: number;
   readonly throughputPerMin: number;
@@ -39,11 +41,13 @@ export interface GateRuntime {
   readonly arrivalEwma: number;
 }
 
+/** Mutable per-tick queue state for one concession stand. */
 export interface ConcessionRuntime {
   readonly queueLength: number;
   readonly serviceRatePerMin: number;
 }
 
+/** The complete deterministic simulation state threaded through tick(). */
 export interface SimState {
   readonly seed: number;
   readonly rngState: RngState;

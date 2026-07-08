@@ -10,6 +10,7 @@ import { z } from "zod";
  * token-overlap similarity, unit-tested in triage.test.ts.
  */
 
+/** The fixed incident taxonomy staff and volunteers report against. */
 export const INCIDENT_CATEGORIES = [
   "medical",
   "security",
@@ -18,11 +19,15 @@ export const INCIDENT_CATEGORIES = [
   "lost-found",
   "other",
 ] as const;
+/** One incident category from the fixed taxonomy. */
 export type IncidentCategory = (typeof INCIDENT_CATEGORIES)[number];
 
+/** Lifecycle state of a logged incident. */
 export type IncidentStatus = "open" | "acknowledged" | "resolved";
+/** Whether an incident was filed by ops or a volunteer. */
 export type IncidentSource = "ops" | "volunteer";
 
+/** A raw incident report before AI triage is attached. */
 export interface IncidentRecord {
   readonly id: string;
   readonly category: IncidentCategory;
@@ -34,6 +39,7 @@ export interface IncidentRecord {
   readonly status: IncidentStatus;
 }
 
+/** Runtime guard for triage output (Gemini's or the rule engine's). */
 export const triageResultSchema = z.strictObject({
   severity: z.enum(["P1", "P2", "P3", "P4"]),
   category: z.enum(INCIDENT_CATEGORIES),
@@ -42,6 +48,7 @@ export const triageResultSchema = z.strictObject({
   duplicateOf: z.string().nullable(),
 });
 
+/** AI triage verdict: severity, category, actions and duplicate link. */
 export type TriageResult = z.infer<typeof triageResultSchema>;
 
 // ---------------------------------------------------------------------------

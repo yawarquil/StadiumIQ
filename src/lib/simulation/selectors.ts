@@ -16,6 +16,7 @@ import {
  * consume these snapshots instead of poking at raw engine state.
  */
 
+/** Direction a metric is moving, for arrows and screen-reader text. */
 export type Trend = "up" | "down" | "flat";
 
 /** Compare recent vs prior occupancy samples; ±2pp counts as movement. */
@@ -31,6 +32,7 @@ export function trendFor(history: readonly number[]): Trend {
   return "flat";
 }
 
+/** Read-model of a zone for the UI (percent, trend, status). */
 export interface ZoneSnapshot {
   readonly id: ZoneId;
   readonly kind: ZoneKind;
@@ -41,6 +43,7 @@ export interface ZoneSnapshot {
   readonly trend: Trend;
 }
 
+/** Project one zone's runtime state into its UI read-model. */
 export function zoneSnapshot(state: SimState, id: ZoneId): ZoneSnapshot {
   const zone = ZONES[id];
   const runtime = state.zones[id];
@@ -54,6 +57,7 @@ export function zoneSnapshot(state: SimState, id: ZoneId): ZoneSnapshot {
   };
 }
 
+/** Project every zone into UI read-models in a stable order. */
 export function allZoneSnapshots(state: SimState): readonly ZoneSnapshot[] {
   return ZONE_IDS.map((id) => zoneSnapshot(state, id));
 }
@@ -63,6 +67,7 @@ export function busiestZones(state: SimState, count: number): readonly ZoneSnaps
   return [...allZoneSnapshots(state)].sort((a, b) => b.pct - a.pct).slice(0, count);
 }
 
+/** Read-model of a gate for the queue board (wait, throughput). */
 export interface GateSnapshot {
   readonly id: GateId;
   readonly queueLength: number;
@@ -72,6 +77,7 @@ export interface GateSnapshot {
   readonly status: GateStatus;
 }
 
+/** Project one gate's runtime state into its UI read-model. */
 export function gateSnapshot(state: SimState, id: GateId): GateSnapshot {
   const gate = state.gates[id];
   const wait = littlesLawWaitMinutes(gate.queueLength, gate.throughputPerMin);
@@ -85,10 +91,12 @@ export function gateSnapshot(state: SimState, id: GateId): GateSnapshot {
   };
 }
 
+/** Project every gate into UI read-models in a stable order. */
 export function allGateSnapshots(state: SimState): readonly GateSnapshot[] {
   return GATE_IDS.map((id) => gateSnapshot(state, id));
 }
 
+/** Read-model of a concession stand for the fan food view. */
 export interface ConcessionSnapshot {
   readonly id: string;
   readonly name: string;
@@ -97,6 +105,7 @@ export interface ConcessionSnapshot {
   readonly waitMinutes: number;
 }
 
+/** Project every concession stand into UI read-models. */
 export function concessionSnapshots(state: SimState): readonly ConcessionSnapshot[] {
   return CONCESSIONS.map((stand) => {
     const runtime = state.concessions[stand.id];

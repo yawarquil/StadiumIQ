@@ -11,6 +11,7 @@ import { type TelemetrySnapshot } from "@/lib/telemetry/types";
  * brain is behind them.
  */
 
+/** Typed failure modes an LLM call can return (never raw provider errors). */
 export type AiErrorCode =
   | "timeout"
   | "provider"
@@ -21,6 +22,7 @@ export type AiErrorCode =
   | "tool-not-allowed"
   | "invalid-args";
 
+/** A typed, user-safe AI failure with a localizable code. */
 export interface AiError {
   readonly code: AiErrorCode;
   readonly message: string;
@@ -30,19 +32,23 @@ export interface AiError {
 export type Result<T> =
   { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: AiError };
 
+/** Wrap a successful value in the Result envelope. */
 export function ok<T>(value: T): Result<T> {
   return { ok: true, value };
 }
 
+/** Wrap a typed failure in the Result envelope. */
 export function err<T>(code: AiErrorCode, message: string): Result<T> {
   return { ok: false, error: { code, message } };
 }
 
+/** One turn of concierge chat history. */
 export interface ChatMessage {
   readonly role: "user" | "assistant";
   readonly content: string;
 }
 
+/** Everything a provider needs to answer a concierge turn. */
 export interface ChatContext {
   readonly locale: Locale;
   /** Already sanitized by the guard pipeline before reaching a provider. */
@@ -55,6 +61,7 @@ export interface ChatContext {
   readonly signal?: AbortSignal;
 }
 
+/** Input for a structured (schema-constrained) generation task. */
 export interface StructuredContext {
   readonly locale: Locale;
   /** Which canned/structured task this is (triage, announce, handover…). */
@@ -64,6 +71,7 @@ export interface StructuredContext {
   readonly signal?: AbortSignal;
 }
 
+/** The single seam both Mock and Gemini implement — the app depends only on this. */
 export interface LLMProvider {
   readonly name: "mock" | "gemini";
   chat(context: ChatContext): Promise<Result<string>>;

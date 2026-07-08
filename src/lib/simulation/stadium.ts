@@ -9,12 +9,15 @@
  * Everything here is data — no framework imports, no side effects.
  */
 
+/** A 2-D point in the stadium's SVG coordinate space. */
 export interface Point {
   readonly x: number;
   readonly y: number;
 }
 
+/** The four compass quadrants the venue is divided into. */
 export const DIRECTIONS = ["north", "east", "south", "west"] as const;
+/** One of the four stadium quadrants. */
 export type Direction = (typeof DIRECTIONS)[number];
 
 /** Compass angle (degrees, math convention: 0 = east, 90 = north). */
@@ -38,6 +41,7 @@ export function polarPoint(radiusM: number, angleDeg: number): Point {
 // Gates
 // ---------------------------------------------------------------------------
 
+/** The eight entry gates, clockwise from due north. */
 export const GATE_IDS = [
   "gate-a",
   "gate-b",
@@ -48,8 +52,10 @@ export const GATE_IDS = [
   "gate-g",
   "gate-h",
 ] as const;
+/** Identifier for one of the eight entry gates. */
 export type GateId = (typeof GATE_IDS)[number];
 
+/** Public-facing letter (A–H) shown to fans for each gate id. */
 export const GATE_LETTERS: Readonly<Record<GateId, string>> = {
   "gate-a": "A",
   "gate-b": "B",
@@ -104,15 +110,22 @@ export const GATE_THROUGHPUT_PER_MIN: Readonly<Record<GateId, number>> = {
 // Zones (occupancy-tracked areas: 8 gate plazas + 4 concourses + 4 bowl quadrants)
 // ---------------------------------------------------------------------------
 
+/** The four concourse rings, one per quadrant. */
 export const CONCOURSE_IDS = ["concourse-n", "concourse-e", "concourse-s", "concourse-w"] as const;
+/** Identifier for a quadrant's concourse. */
 export type ConcourseId = (typeof CONCOURSE_IDS)[number];
 
+/** The four seating-bowl sectors, one per quadrant. */
 export const BOWL_IDS = ["bowl-n", "bowl-e", "bowl-s", "bowl-w"] as const;
+/** Identifier for a quadrant's seating bowl. */
 export type BowlId = (typeof BOWL_IDS)[number];
 
+/** Any congestible zone: a gate, concourse or bowl. */
 export type ZoneId = GateId | ConcourseId | BowlId;
+/** Which family a zone belongs to (drives capacity + physics). */
 export type ZoneKind = "gate" | "concourse" | "bowl";
 
+/** Static definition of a zone: capacity, geometry and kind. */
 export interface ZoneDef {
   readonly id: ZoneId;
   readonly kind: ZoneKind;
@@ -166,8 +179,10 @@ function buildZones(): Record<ZoneId, ZoneDef> {
   return zones;
 }
 
+/** Lookup of every zone's static definition by id. */
 export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = buildZones();
 
+/** Flat list of every zone id for iteration and validation. */
 export const ZONE_IDS: readonly ZoneId[] = [...GATE_IDS, ...CONCOURSE_IDS, ...BOWL_IDS];
 
 /** Type guard for zone ids arriving over the wire. */
@@ -184,8 +199,10 @@ export function isGateId(value: string): value is GateId {
 // Concessions (24 stands — six archetypes per concourse quadrant)
 // ---------------------------------------------------------------------------
 
+/** Dietary tag surfaced on concession menu items. */
 export type Dietary = "halal" | "vegetarian" | "vegan";
 
+/** A single purchasable concession item. */
 export interface MenuItem {
   readonly id: string;
   readonly name: string;
@@ -193,6 +210,7 @@ export interface MenuItem {
   readonly dietary: readonly Dietary[];
 }
 
+/** Concession stand template that fixes its menu and speed. */
 export type StandArchetype = "grill" | "halal" | "garden" | "pizza" | "snacks" | "coffee";
 
 interface ArchetypeDef {
@@ -273,6 +291,7 @@ const ARCHETYPE_ORDER: readonly StandArchetype[] = [
   "coffee",
 ];
 
+/** Static definition of one concession stand. */
 export interface ConcessionDef {
   readonly id: string;
   readonly name: string;
@@ -320,8 +339,10 @@ function buildConcessions(): readonly ConcessionDef[] {
   return stands;
 }
 
+/** Every concession stand in the venue. */
 export const CONCESSIONS: readonly ConcessionDef[] = buildConcessions();
 
+/** Look up a concession stand by id (undefined if unknown). */
 export function concessionById(id: string): ConcessionDef | undefined {
   return CONCESSIONS.find((stand) => stand.id === id);
 }
@@ -330,6 +351,7 @@ export function concessionById(id: string): ConcessionDef | undefined {
 // Seat sections (16 — four per bowl quadrant, for "find my seat")
 // ---------------------------------------------------------------------------
 
+/** A seating section with its bowl and walking distance from entry. */
 export interface SeatSection {
   readonly id: string;
   readonly bowl: BowlId;
@@ -359,8 +381,10 @@ function buildSections(): readonly SeatSection[] {
   return sections;
 }
 
+/** Every seating section, used for find-my-seat routing. */
 export const SEAT_SECTIONS: readonly SeatSection[] = buildSections();
 
+/** Look up a seating section by id (undefined if unknown). */
 export function sectionById(id: string): SeatSection | undefined {
   return SEAT_SECTIONS.find((section) => section.id === id);
 }

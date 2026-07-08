@@ -6,6 +6,7 @@ import { type IncidentRecord, type TriageResult } from "@/lib/ai/triage";
  * stores no PII (SECURITY.md). Capped so memory stays bounded.
  */
 
+/** A logged incident with its AI triage attached. */
 export interface StoredIncident extends IncidentRecord {
   readonly triage: TriageResult;
 }
@@ -30,6 +31,7 @@ export function nextIncidentId(): string {
   return id;
 }
 
+/** Append an incident to the in-memory log (capped, newest-first). */
 export function addIncident(incident: StoredIncident): void {
   const state = getState();
   state.list.unshift(incident);

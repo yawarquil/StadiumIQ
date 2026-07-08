@@ -4,6 +4,7 @@
  */
 export const LOCALES = ["en", "es", "fr", "ar", "pt", "de"] as const;
 
+/** One of the six supported UI locales. */
 export type Locale = (typeof LOCALES)[number];
 
 /** Locales rendered right-to-left (drives `dir` on <html> and logical CSS). */
@@ -19,6 +20,7 @@ export const LOCALE_DISPLAY_NAMES: Readonly<Record<Locale, string>> = {
   de: "Deutsch",
 };
 
+/** Locale used before the visitor chooses one. */
 export const DEFAULT_LOCALE: Locale = "en";
 
 /** Type guard for values arriving from URLs, cookies or storage. */

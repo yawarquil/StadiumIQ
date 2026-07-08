@@ -6,6 +6,7 @@ import { type Locale } from "@/lib/i18n/types";
  * mockTemplates.test.ts (mirroring the dictionary parity tests).
  */
 
+/** Per-locale canned strings powering the offline Mock provider. */
 export interface MockTemplateSet {
   readonly greeting: string;
   readonly fallback: string;
@@ -23,6 +24,7 @@ export interface MockTemplateSet {
   readonly handoverRecommendation: string;
 }
 
+/** Deterministic template bank for every supported locale. */
 export const MOCK_TEMPLATES: Readonly<Record<Locale, MockTemplateSet>> = {
   en: {
     greeting: "Hi! I can help with gates, food, services and getting home. What do you need?",

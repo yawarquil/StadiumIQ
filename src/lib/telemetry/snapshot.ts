@@ -61,6 +61,7 @@ const matchEventSchema = z.object({
   description: z.string(),
 });
 
+/** Runtime zod guard for snapshots crossing the SSE boundary. */
 export const telemetrySnapshotSchema = z.object({
   minute: z.number().int().nonnegative(),
   phase: z.enum([

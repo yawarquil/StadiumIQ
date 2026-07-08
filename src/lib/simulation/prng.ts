@@ -6,6 +6,7 @@
  * (asserted by prng.test.ts and engine.test.ts).
  */
 
+/** Opaque mulberry32 seed/state, threaded so runs stay reproducible. */
 export type RngState = number;
 
 /** Create the initial PRNG state for a seed. */

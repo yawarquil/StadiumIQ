@@ -1,6 +1,7 @@
 // Spanish (neutral Latin American) dictionary for StadiumIQ.
 import { type Dictionary } from "./en";
 
+/** Spanish translation of the canonical English key tree. */
 export const es: Dictionary = {
   common: {
     appName: "StadiumIQ",

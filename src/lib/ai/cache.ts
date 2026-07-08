@@ -7,21 +7,26 @@
  * tests; routes log hits/misses in dev.
  */
 
+/** LRU capacity — bounds memory for repeated AI answers. */
 export const AI_CACHE_MAX_ENTRIES = 100;
+/** Entry lifetime — old answers expire so telemetry never goes stale. */
 export const AI_CACHE_TTL_MS = 5 * 60 * 1000;
 
+/** Construction options for an AI answer cache. */
 export interface AiCacheOptions {
   readonly maxEntries: number;
   readonly ttlMs: number;
   readonly now?: () => number;
 }
 
+/** Hit/miss/eviction counters for observability. */
 export interface AiCacheStats {
   readonly hits: number;
   readonly misses: number;
   readonly size: number;
 }
 
+/** LRU+TTL cache keyed by normalized query, locale and data version. */
 export interface AiCache {
   get(key: string): string | undefined;
   set(key: string, value: string): void;
@@ -34,6 +39,7 @@ export function makeCacheKey(query: string, locale: string, dataVersion: number)
   return `${locale}|${dataVersion}|${normalized}`;
 }
 
+/** Create an isolated LRU+TTL AI answer cache. */
 export function createAiCache(options: AiCacheOptions): AiCache {
   const now = options.now ?? Date.now;
   const entries = new Map<string, { value: string; expiresAt: number }>();

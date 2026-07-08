@@ -1,8 +1,10 @@
 import { type Metadata } from "next";
 import { LoginForm } from "@/features/auth/LoginForm";
 
+/** Per-route <title> for /login — staff/volunteer sign-in. */
 export const metadata: Metadata = { title: "Sign in" };
 
+/** Route: /login — staff/volunteer sign-in. */
 export default async function LoginPage({
   searchParams,
 }: {

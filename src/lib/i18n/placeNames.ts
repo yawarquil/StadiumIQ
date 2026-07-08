@@ -9,6 +9,7 @@ import { ZONES, isZoneId, type Direction } from "@/lib/simulation/stadium";
  * into the six supported locales.
  */
 
+/** Localized compass-direction name (e.g. north → Norte). */
 export function directionName(dict: Dictionary, direction: Direction): string {
   return dict.places[direction];
 }
@@ -25,6 +26,7 @@ export function zoneDisplayName(dict: Dictionary, zoneId: string): string {
   return formatMessage(template, { direction: directionName(dict, direction) });
 }
 
+/** Localized trend word for arrows and screen readers. */
 export function trendLabel(dict: Dictionary, trend: "up" | "down" | "flat"): string {
   if (trend === "up") return dict.common.trendUp;
   if (trend === "down") return dict.common.trendDown;

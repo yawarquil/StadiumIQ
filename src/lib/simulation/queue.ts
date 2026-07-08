@@ -21,6 +21,7 @@ export function littlesLawWaitMinutes(queueLength: number, serviceRatePerMin: nu
   return queueLength / serviceRatePerMin;
 }
 
+/** Traffic-light status for a gate derived from its occupancy. */
 export type GateStatus = "ok" | "busy" | "critical";
 
 /** Status badge thresholds used across the queue board and alerts. */

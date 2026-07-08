@@ -25,6 +25,7 @@ import {
  * Pure data + lookups; routing lives in ./astar.ts.
  */
 
+/** What a nav-graph node represents (gate, walkway, POI, seat…). */
 export type NodeKind =
   | "gate"
   | "walk"
@@ -37,6 +38,7 @@ export type NodeKind =
   | "prayer"
   | "services";
 
+/** Localizable label data for a node, resolved to text at render time. */
 export type NodeLabel =
   | { readonly type: "gate"; readonly letter: string }
   | { readonly type: "concourse"; readonly direction: Direction }
@@ -49,6 +51,7 @@ export type NodeLabel =
   | { readonly type: "prayer" }
   | { readonly type: "services"; readonly letter: string };
 
+/** A point in the walkable graph with its congesting zone. */
 export interface NavNode {
   readonly id: string;
   readonly kind: NodeKind;
@@ -58,8 +61,10 @@ export interface NavNode {
   readonly label: NodeLabel;
 }
 
+/** How an edge is traversed — walk, stairs, elevator or ramp. */
 export type EdgeMode = "walk" | "stairs" | "elevator" | "ramp";
 
+/** A walkable connection weighted by the live occupancy of its zone. */
 export interface NavEdge {
   readonly from: string;
   readonly to: string;
@@ -86,6 +91,7 @@ function walkIdFor(gate: GateId): string {
   return `walk-${gate.slice(-1)}`;
 }
 
+/** The four-quadrant layout the whole graph is generated from. */
 export const QUADRANTS: readonly QuadrantLayout[] = [
   {
     direction: "north",
@@ -372,15 +378,19 @@ function buildGraph(): { nodes: readonly NavNode[]; edges: readonly NavEdge[] } 
 
 const graph = buildGraph();
 
+/** Every node in the assembled venue graph. */
 export const NAV_NODES: readonly NavNode[] = graph.nodes;
+/** Every undirected edge in the assembled venue graph. */
 export const NAV_EDGES: readonly NavEdge[] = graph.edges;
 
 const NODE_BY_ID = new Map(NAV_NODES.map((node) => [node.id, node]));
 
+/** Look up a graph node by id (undefined if unknown). */
 export function nodeById(id: string): NavNode | undefined {
   return NODE_BY_ID.get(id);
 }
 
+/** All graph nodes of a given kind (e.g. every restroom). */
 export function nodesByKind(kind: NodeKind): readonly NavNode[] {
   return NAV_NODES.filter((node) => node.kind === kind);
 }
@@ -407,6 +417,7 @@ const ADJACENCY: ReadonlyMap<string, readonly DirectedEdge[]> = (() => {
   return map;
 })();
 
+/** Directed adjacency for A* — both directions of each edge. */
 export function neighborsOf(id: string): readonly DirectedEdge[] {
   return ADJACENCY.get(id) ?? [];
 }

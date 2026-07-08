@@ -1,6 +1,7 @@
 // Arabic (Modern Standard Arabic, RTL) dictionary for StadiumIQ.
 import { type Dictionary } from "./en";
 
+/** Arabic (RTL) translation of the canonical English key tree. */
 export const ar: Dictionary = {
   common: {
     appName: "StadiumIQ",

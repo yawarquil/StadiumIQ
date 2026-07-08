@@ -8,12 +8,14 @@ import { type Role } from "./users";
  * enforced in BOTH places (SECURITY.md → RBAC).
  */
 
+/** Name of the httpOnly cookie carrying the session JWT. */
 export const SESSION_COOKIE_NAME = "siq_session";
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
 /** Pinned issuer/audience: tokens minted elsewhere (even with our key) fail verification. */
 const JWT_ISSUER = "stadiumiq";
 const JWT_AUDIENCE = "stadiumiq-web";
 
+/** The authenticated principal encoded in the session token. */
 export interface SessionUser {
   readonly email: string;
   readonly role: Role;
@@ -67,6 +69,7 @@ export function sessionCookie(token: string): string {
   return `${SESSION_COOKIE_NAME}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_TTL_SECONDS}${secure}`;
 }
 
+/** Build the Set-Cookie header that expires the session on logout. */
 export function clearSessionCookie(): string {
   return `${SESSION_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`;
 }

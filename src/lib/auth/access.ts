@@ -6,6 +6,7 @@ import { type Role } from "./users";
  * never drift apart. Unit-tested as a matrix in auth.test.ts.
  */
 
+/** Outcome of an RBAC check: allow, redirect to login, or forbid. */
 export type AccessDecision = "allow" | "login-redirect" | "forbidden";
 
 interface Rule {

@@ -8,8 +8,10 @@
  * route handlers) — see PERFORMANCE.md.
  */
 
+/** Direction a metric is moving (mirrors the simulation Trend on the wire). */
 export type Trend = "up" | "down" | "flat";
 
+/** One zone as broadcast to clients: occupancy, percent, trend. */
 export interface TelemetryZone {
   readonly id: string;
   readonly kind: "gate" | "concourse" | "bowl";
@@ -19,6 +21,7 @@ export interface TelemetryZone {
   readonly trend: Trend;
 }
 
+/** One gate as broadcast to clients: queue length and predicted wait. */
 export interface TelemetryGate {
   readonly id: string;
   readonly queueLength: number;
@@ -28,6 +31,7 @@ export interface TelemetryGate {
   readonly status: "ok" | "busy" | "critical";
 }
 
+/** One concession stand as broadcast: wait time and status. */
 export interface TelemetryConcession {
   readonly id: string;
   readonly name: string;
@@ -36,6 +40,7 @@ export interface TelemetryConcession {
   readonly waitMinutes: number;
 }
 
+/** A match event as broadcast to the fan match view. */
 export interface TelemetryMatchEvent {
   readonly simMinute: number;
   readonly type:
@@ -53,12 +58,14 @@ export interface TelemetryMatchEvent {
   readonly description: string;
 }
 
+/** A broadcast PA announcement carried inside the snapshot. */
 export interface TelemetryAnnouncement {
   readonly id: string;
   readonly simMinute: number;
   readonly translations: Readonly<Record<"en" | "es" | "fr" | "ar" | "pt" | "de", string>>;
 }
 
+/** The single frame every surface renders — the whole live view at one tick. */
 export interface TelemetrySnapshot {
   readonly minute: number;
   readonly phase:

@@ -10,8 +10,10 @@ import { getAiRateLimiter } from "@/lib/rateLimit";
  * AI domain logic itself stays framework-free.
  */
 
+/** Name of the anonymous session cookie used for AI rate-limit identity. */
 export const SESSION_COOKIE = "siq_sid";
 
+/** Rate-limit identity for a request plus any new session to set. */
 export interface ClientIdentity {
   readonly key: string;
   /** Set when a new anonymous session id should be issued. */

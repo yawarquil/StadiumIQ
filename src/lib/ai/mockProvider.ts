@@ -153,6 +153,7 @@ function respond(context: ChatContext): string {
 }
 
 
+/** Deterministic, network-free LLMProvider — the default and every test's provider. */
 export const mockProvider: LLMProvider = {
   name: "mock",
 

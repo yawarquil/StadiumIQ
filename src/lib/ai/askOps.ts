@@ -12,11 +12,13 @@ import { executeAiTool, type AiToolContext } from "./tools";
  * tools return. Numeric answers include chart data for the inline bar chart.
  */
 
+/** Inline bar-chart payload accompanying a copilot answer. */
 export interface AskOpsChart {
   readonly title: string;
   readonly bars: readonly { readonly label: string; readonly value: number }[];
 }
 
+/** A copilot answer: prose plus optional chart data. */
 export interface AskOpsAnswer {
   readonly answer: string;
   readonly chart?: AskOpsChart;

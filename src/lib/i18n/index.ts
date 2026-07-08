@@ -14,14 +14,17 @@ import { RTL_LOCALES, type Locale } from "./types";
 
 const DICTIONARIES: Readonly<Record<Locale, Dictionary>> = { en, es, fr, ar, pt, de };
 
+/** Resolve a locale's full string dictionary. */
 export function getDictionary(locale: Locale): Dictionary {
   return DICTIONARIES[locale];
 }
 
+/** Whether a locale renders right-to-left (Arabic). */
 export function isRtl(locale: Locale): boolean {
   return RTL_LOCALES.includes(locale);
 }
 
+/** The `dir` attribute value for a locale. */
 export function dirFor(locale: Locale): "ltr" | "rtl" {
   return isRtl(locale) ? "rtl" : "ltr";
 }

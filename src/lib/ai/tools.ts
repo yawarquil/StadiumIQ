@@ -106,8 +106,10 @@ const TOOL_REGISTRY = {
   },
 } satisfies Record<string, ToolDef>;
 
+/** Name of one of the four code-allowlisted copilot tools. */
 export type AiToolName = keyof typeof TOOL_REGISTRY;
 
+/** The exact set of tools the copilot may call — enforced in code, not prompt. */
 export const AI_TOOL_NAMES: readonly AiToolName[] = Object.keys(TOOL_REGISTRY) as AiToolName[];
 
 /** Execute an allowlisted tool with zod-validated args. */

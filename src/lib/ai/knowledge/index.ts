@@ -9,6 +9,7 @@ import { KB_TRANSLATIONS } from "./translations";
  * every entry × locale.
  */
 
+/** A fully-composed KB entry with all six locales. */
 export interface KnowledgeEntry {
   readonly id: string;
   readonly category: KbCategory;
@@ -37,8 +38,10 @@ function composeEntries(): readonly KnowledgeEntry[] {
   });
 }
 
+/** The composed, all-locale knowledge base the concierge answers from. */
 export const KNOWLEDGE_BASE: readonly KnowledgeEntry[] = composeEntries();
 
+/** Look up a composed KB entry by id (undefined if unknown). */
 export function getKnowledgeEntry(id: string): KnowledgeEntry | undefined {
   return KNOWLEDGE_BASE.find((entry) => entry.id === id);
 }

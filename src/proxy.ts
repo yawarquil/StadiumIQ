@@ -28,6 +28,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   return NextResponse.redirect(loginUrl);
 }
 
+/** Next middleware matcher — which paths run the RBAC edge proxy. */
 export const config = {
   matcher: [
     "/ops/:path*",

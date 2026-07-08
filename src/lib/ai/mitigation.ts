@@ -19,6 +19,7 @@ import { type TelemetrySnapshot } from "@/lib/telemetry/types";
  * reproducible and auditable, not hallucinated.
  */
 
+/** A structured, auditable crowd-mitigation action (never free-form text). */
 export type MitigationSuggestion =
   | {
       readonly kind: "open-gate-redirect";

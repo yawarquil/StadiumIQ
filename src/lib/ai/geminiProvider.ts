@@ -41,6 +41,7 @@ function toContents(context: ChatContext) {
   ];
 }
 
+/** Server-only Gemini implementation of LLMProvider (used when a key is set). */
 export const geminiProvider: LLMProvider = {
   name: "gemini",
 

@@ -12,18 +12,22 @@ import { buildSnapshot, type TelemetrySnapshot } from "./snapshot";
  * survive dev-server hot reloads.
  */
 
+/** Fixed seed so the live server and the demo tell the identical story. */
 export const LIVE_SEED = 2026;
+/** Wall-clock interval between live simulation ticks. */
 export const LIVE_TICK_MS = 3000;
 /** The live loop starts mid-arrival so dashboards are interesting instantly. */
 const LOOP_START_MINUTE = 120;
 
 type Listener = (snapshot: TelemetrySnapshot) => void;
 
+/** One rolling occupancy sample kept for the handover briefing. */
 export interface HubHistorySample {
   readonly minute: number;
   readonly zonesPct: Readonly<Record<string, number>>;
 }
 
+/** Process-wide simulation loop that fans one snapshot out to all subscribers. */
 export interface TelemetryHub {
   readonly current: () => TelemetrySnapshot;
   readonly subscribe: (listener: Listener) => () => void;

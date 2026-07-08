@@ -1,6 +1,7 @@
 // French dictionary for StadiumIQ.
 import { type Dictionary } from "./en";
 
+/** French translation of the canonical English key tree. */
 export const fr: Dictionary = {
   common: {
     appName: "StadiumIQ",
