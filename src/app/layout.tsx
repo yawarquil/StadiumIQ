@@ -10,13 +10,16 @@ const archivo = Archivo({
   display: "swap",
 });
 
-// Loaded lazily by the browser via unicode-range — costs nothing until
-// Arabic glyphs actually render.
+// `preload: false` is deliberate: next/font preloads by default, which would
+// force-download the ~166KB Arabic face on every page (defeating the
+// unicode-range gating). With preload off, non-Arabic pages never fetch it;
+// it loads on demand (still `display: swap`) only when Arabic glyphs render.
 const notoSansArabic = Noto_Sans_Arabic({
   subsets: ["arabic"],
   weight: ["400", "600", "700"],
   variable: "--font-noto-arabic",
   display: "swap",
+  preload: false,
 });
 
 /** Site-wide metadata and title template. */
