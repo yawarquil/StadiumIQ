@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CircleStop, Eraser, SendHorizonal, Sparkles } from "lucide-react";
 import { formatMessage } from "@/lib/i18n";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { useConciergeChat, type ConciergeMessage } from "./useConciergeChat";
 
 /**

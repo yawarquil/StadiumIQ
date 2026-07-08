@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { WifiOff, X } from "lucide-react";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
-import { FanAnnouncements } from "@/features/announcements/FanAnnouncements";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { FanAnnouncements } from "@/components/FanAnnouncements";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 /**
  * Light "concourse" chrome for every fan-facing page: brand, nav (only

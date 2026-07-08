@@ -5,6 +5,7 @@ import { getProvider } from "@/lib/ai";
 import { buildAskOpsAnswer } from "@/lib/ai/askOps";
 import { detectInjection, isPromptProbe, sanitizeUserText } from "@/lib/ai/guards";
 import { enforceAiRateLimit, sessionCookieHeader } from "@/lib/ai/http";
+import { readJsonBody } from "@/lib/api/request";
 import { MOCK_TEMPLATES } from "@/lib/ai/mockTemplates";
 import { env } from "@/lib/env";
 import { LOCALES } from "@/lib/i18n/types";
@@ -30,19 +31,11 @@ export async function POST(request: Request): Promise<NextResponse> {
   const { denied, identity } = enforceAiRateLimit(request);
   if (denied) return denied;
 
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid-json" }, { status: 400 });
-  }
-  const parsed = askBodySchema.safeParse(raw);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "invalid-body" }, { status: 400 });
-  }
+  const body = await readJsonBody(request, askBodySchema);
+  if (!body.ok) return body.error;
 
-  const question = sanitizeUserText(parsed.data.question);
-  const locale = parsed.data.locale;
+  const question = sanitizeUserText(body.data.question);
+  const locale = body.data.locale;
 
   const headers = new Headers();
   if (identity.newSessionId !== null) {

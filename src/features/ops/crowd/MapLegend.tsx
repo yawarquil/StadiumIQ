@@ -1,7 +1,7 @@
 "use client";
 
-import { useDict } from "@/features/i18n/LocaleProvider";
-import { HEAT_BUCKETS } from "./heatScale";
+import { useDict } from "@/components/i18n/LocaleProvider";
+import { HEAT_BUCKETS } from "@/lib/heatScale";
 
 /** Heat-scale legend: every bucket pairs color + pattern + numeric range. */
 export function MapLegend() {

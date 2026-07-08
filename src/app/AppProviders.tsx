@@ -1,8 +1,8 @@
 "use client";
 
 import { Suspense, useEffect, type ReactNode } from "react";
-import { LocaleProvider } from "@/features/i18n/LocaleProvider";
-import { useTelemetryStore } from "@/features/telemetry/store";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { useTelemetryStore } from "@/components/telemetry/store";
 import { DemoBar } from "@/features/demo/DemoBar";
 import { SkipLink } from "@/components/SkipLink";
 
@@ -22,7 +22,7 @@ function TelemetryLink() {
     if (demoActive) return;
     let dispose: (() => void) | undefined;
     let cancelled = false;
-    void import("@/features/telemetry/transport").then(({ connectTelemetry }) => {
+    void import("@/components/telemetry/transport").then(({ connectTelemetry }) => {
       if (!cancelled) dispose = connectTelemetry();
     });
     return () => {

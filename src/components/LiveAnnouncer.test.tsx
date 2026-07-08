@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LocaleProvider } from "@/features/i18n/LocaleProvider";
-import { useTelemetryStore, type CrowdAlert } from "@/features/telemetry/store";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { useTelemetryStore, type CrowdAlert } from "@/components/telemetry/store";
 import { ANNOUNCE_INTERVAL_MS, LiveAnnouncer } from "./LiveAnnouncer";
 
 function alertFor(zoneId: string, minute: number, pct: number): CrowdAlert {

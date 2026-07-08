@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatMessage } from "@/lib/i18n";
-import { useDict } from "@/features/i18n/LocaleProvider";
-import { useTelemetryStore } from "@/features/telemetry/store";
+import { useDict } from "@/components/i18n/LocaleProvider";
+import { useTelemetryStore } from "@/components/telemetry/store";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
 
 /**

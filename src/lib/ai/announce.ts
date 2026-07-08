@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { type Locale } from "@/lib/i18n/types";
 
 /**
  * PA Announcement Studio brain.
@@ -194,4 +193,3 @@ export function mockAnnounce(text: string): AnnounceResult {
   };
 }
 
-export type { Locale as AnnounceLocale };

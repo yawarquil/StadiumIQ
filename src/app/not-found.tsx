@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Compass } from "lucide-react";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 /** Localized 404 — replaces the default English-only Next.js page. */
 export default function NotFound() {

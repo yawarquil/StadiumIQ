@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { type NextResponse } from "next/server";
 import { env } from "@/lib/env";
+import { rateLimited } from "@/lib/api/request";
 import { getAiRateLimiter } from "@/lib/rateLimit";
 
 /**
@@ -47,11 +48,5 @@ export function enforceAiRateLimit(request: Request): {
   const identity = getClientIdentity(request);
   const check = getAiRateLimiter().check(identity.key);
   if (check.allowed) return { denied: null, identity };
-  return {
-    denied: NextResponse.json(
-      { error: "rate-limited", retryAfterSeconds: check.retryAfterSeconds },
-      { status: 429, headers: { "Retry-After": String(check.retryAfterSeconds) } },
-    ),
-    identity,
-  };
+  return { denied: rateLimited(check.retryAfterSeconds), identity };
 }

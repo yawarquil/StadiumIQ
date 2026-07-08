@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { LocaleProvider } from "@/features/i18n/LocaleProvider";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { LandingContent } from "./LandingContent";
 
 /** The landing must present all three role surfaces — fan, ops, volunteer. */

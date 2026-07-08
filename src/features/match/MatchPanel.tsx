@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import { type CommentaryPersona } from "@/lib/ai/commentary";
 import { type MatchTeam } from "@/lib/simulation/timeline";
-import { useI18n } from "@/features/i18n/LocaleProvider";
-import { useTelemetryStore } from "@/features/telemetry/store";
+import { useI18n } from "@/components/i18n/LocaleProvider";
+import { useTelemetryStore } from "@/components/telemetry/store";
 import { CommentaryFeed } from "./CommentaryFeed";
 
 /**

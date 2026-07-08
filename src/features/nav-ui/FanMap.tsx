@@ -3,7 +3,7 @@
 import { GATE_IDS, GATE_LETTERS } from "@/lib/simulation/stadium";
 import { nodeById } from "@/lib/nav/graph";
 import { type RouteResult } from "@/lib/nav/astar";
-import { useDict } from "@/features/i18n/LocaleProvider";
+import { useDict } from "@/components/i18n/LocaleProvider";
 import {
   BOWL_RADII,
   CONCOURSE_RADII,
@@ -12,7 +12,7 @@ import {
   gateCenter,
   gatePath,
   sectorPath,
-} from "@/features/crowd/mapGeometry";
+} from "@/lib/mapGeometry";
 
 /**
  * Light-register stadium plan for fans: neutral zones with the suggested

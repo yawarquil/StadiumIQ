@@ -6,10 +6,10 @@ import { formatMessage } from "@/lib/i18n";
 import { type StoredIncident } from "@/lib/incidents/store";
 import { matchClockAt } from "@/lib/simulation/timeline";
 import { GATE_LETTERS, isGateId } from "@/lib/simulation/stadium";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
-import { useTelemetryStore } from "@/features/telemetry/store";
-import { IncidentForm } from "@/features/incidents/IncidentForm";
+import { useTelemetryStore } from "@/components/telemetry/store";
+import { IncidentForm } from "@/components/IncidentForm";
 
 /**
  * Volunteer Hub: the volunteer's assigned post, that gate's live queue, the

@@ -5,7 +5,7 @@ import { LIVE_SEED } from "@/lib/telemetry/host";
 import { KICKOFF_MIN } from "@/lib/simulation/timeline";
 import { mockAnnounce } from "@/lib/ai/announce";
 import { type Announcement } from "@/lib/announcements/store";
-import { useTelemetryStore } from "@/features/telemetry/store";
+import { useTelemetryStore } from "@/components/telemetry/store";
 
 /**
  * Client-side finale demo. Instead of the shared SSE stream, it runs the SAME

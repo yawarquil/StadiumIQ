@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useTelemetryStore } from "@/features/telemetry/store";
+import { useTelemetryStore } from "@/components/telemetry/store";
 import { DEMO_STEP_MS, startFinaleDemo } from "./demoController";
 
 /**

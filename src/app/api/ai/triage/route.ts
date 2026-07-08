@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getProvider } from "@/lib/ai";
 import { sanitizeUserText } from "@/lib/ai/guards";
 import { enforceAiRateLimit, sessionCookieHeader } from "@/lib/ai/http";
+import { jsonError, readJsonBody } from "@/lib/api/request";
 import {
   INCIDENT_CATEGORIES,
   mockTriage,
@@ -37,33 +38,25 @@ export async function POST(request: Request): Promise<NextResponse> {
   const { denied, identity } = enforceAiRateLimit(request);
   if (denied) return denied;
 
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid-json" }, { status: 400 });
-  }
-  const parsed = triageBodySchema.safeParse(raw);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "invalid-body" }, { status: 400 });
-  }
-  if (!isZoneId(parsed.data.zoneId)) {
-    return NextResponse.json({ error: "unknown-zone" }, { status: 400 });
+  const body = await readJsonBody(request, triageBodySchema);
+  if (!body.ok) return body.error;
+  if (!isZoneId(body.data.zoneId)) {
+    return jsonError("unknown-zone", 400);
   }
 
-  const description = sanitizeUserText(parsed.data.description);
+  const description = sanitizeUserText(body.data.description);
   if (description.length < 5) {
-    return NextResponse.json({ error: "empty-description" }, { status: 400 });
+    return jsonError("empty-description", 400);
   }
 
   const existing = listIncidents();
   const record: IncidentRecord = {
     id: nextIncidentId(),
-    category: parsed.data.category,
-    zoneId: parsed.data.zoneId,
+    category: body.data.category,
+    zoneId: body.data.zoneId,
     description,
     createdMinute: getTelemetryHub().current().minute,
-    source: parsed.data.source,
+    source: body.data.source,
     status: "open",
   };
 

@@ -5,9 +5,9 @@ import { AlertOctagon, CopyCheck, Sparkles } from "lucide-react";
 import { formatMessage } from "@/lib/i18n";
 import { type StoredIncident } from "@/lib/incidents/store";
 import { matchClockAt } from "@/lib/simulation/timeline";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
-import { IncidentForm } from "./IncidentForm";
+import { IncidentForm } from "@/components/IncidentForm";
 
 /** Ops incidents: report form + AI triage results + live log. */
 export function IncidentsPanel() {

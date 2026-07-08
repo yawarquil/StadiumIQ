@@ -1,6 +1,6 @@
 "use client";
 
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 /**
  * First focusable element on every page. Localized like everything else —

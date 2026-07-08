@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createContext, useContext, type ReactNode } from "react";
 import { LiveAnnouncer } from "@/components/LiveAnnouncer";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 /** The volunteer's assigned post, provided by the layout from the session. */
 const PostContext = createContext<string>("gate-c");

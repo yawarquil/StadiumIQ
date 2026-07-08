@@ -6,7 +6,7 @@ import { type AnnounceResult } from "@/lib/ai/announce";
 import { formatMessage } from "@/lib/i18n";
 import { LOCALES, LOCALE_DISPLAY_NAMES, type Locale } from "@/lib/i18n/types";
 import { dirFor } from "@/lib/i18n";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 /**
  * PA Announcement Studio: compose in English → AI generates six locales +

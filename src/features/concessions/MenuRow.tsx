@@ -3,7 +3,7 @@
 import { Minus, Plus } from "lucide-react";
 import { formatMessage } from "@/lib/i18n";
 import { type Dietary, type MenuItem } from "@/lib/simulation/stadium";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 /** One menu item with dietary tags and accessible +/- quantity controls. */
 export function MenuRow({

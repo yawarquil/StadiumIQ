@@ -1,10 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
-import { LocaleProvider } from "@/features/i18n/LocaleProvider";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { createInitialState, tick } from "@/lib/simulation/engine";
 import { buildSnapshot, type TelemetrySnapshot } from "@/lib/telemetry/snapshot";
-import { useTelemetryStore } from "@/features/telemetry/store";
+import { useTelemetryStore } from "@/components/telemetry/store";
 import { CrowdPanel } from "./CrowdPanel";
 
 function snapshotAt(minute: number): TelemetrySnapshot {

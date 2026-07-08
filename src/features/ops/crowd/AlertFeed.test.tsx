@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
-import { LocaleProvider } from "@/features/i18n/LocaleProvider";
-import { useTelemetryStore, type CrowdAlert } from "@/features/telemetry/store";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { useTelemetryStore, type CrowdAlert } from "@/components/telemetry/store";
 import { AlertFeed } from "./AlertFeed";
 
 const surgeAlert: CrowdAlert = {

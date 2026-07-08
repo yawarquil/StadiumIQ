@@ -5,8 +5,8 @@ import { Clock, ShoppingBag } from "lucide-react";
 import { formatMessage } from "@/lib/i18n";
 import { cartTotal, orderConfirmationCode, pickupMinutesFor } from "@/lib/concessions/order";
 import { CONCESSIONS } from "@/lib/simulation/stadium";
-import { useI18n } from "@/features/i18n/LocaleProvider";
-import { useTelemetryStore } from "@/features/telemetry/store";
+import { useI18n } from "@/components/i18n/LocaleProvider";
+import { useTelemetryStore } from "@/components/telemetry/store";
 import { MenuRow } from "./MenuRow";
 
 /**

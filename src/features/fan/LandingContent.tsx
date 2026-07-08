@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, HeartHandshake, Radar, Sparkles } from "lucide-react";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 /** Localized landing hero + one card per role surface (fan · ops · volunteer). */
 export function LandingContent() {

@@ -5,7 +5,7 @@ import { formatMessage } from "@/lib/i18n";
 import { INCIDENT_CATEGORIES, type IncidentCategory } from "@/lib/ai/triage";
 import { type StoredIncident } from "@/lib/incidents/store";
 import { ZONE_IDS } from "@/lib/simulation/stadium";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
 
 /**

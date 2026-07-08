@@ -5,7 +5,7 @@ import { CircleDot, Goal, RectangleVertical, Repeat } from "lucide-react";
 import { formatMessage } from "@/lib/i18n";
 import { commentaryTemplateFor, type CommentaryPersona } from "@/lib/ai/commentary";
 import { type MatchEvent, type MatchTeam } from "@/lib/simulation/timeline";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 const EVENT_ICON: Partial<Record<MatchEvent["type"], typeof Goal>> = {
   goal: Goal,

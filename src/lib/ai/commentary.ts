@@ -10,12 +10,6 @@ import { type MatchEvent, type MatchTeam } from "@/lib/simulation/timeline";
 
 export type CommentaryPersona = "neutral" | "hype" | "tactical";
 
-export interface CommentaryLine {
-  readonly eventKey: string;
-  readonly persona: CommentaryPersona;
-  readonly text: string;
-}
-
 type TemplateMap = Partial<Record<MatchEvent["type"], Record<CommentaryPersona, string>>>;
 
 const TEMPLATES: TemplateMap = {

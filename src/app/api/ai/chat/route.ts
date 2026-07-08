@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getProvider } from "@/lib/ai";
 import { getSharedAiCache, makeCacheKey } from "@/lib/ai/cache";
@@ -13,6 +12,7 @@ import { LOCALES } from "@/lib/i18n/types";
 import { getAiRateLimiter } from "@/lib/rateLimit";
 import { getTelemetryHub } from "@/lib/telemetry/host";
 import { chunkWords } from "@/lib/ai/chunkText";
+import { jsonError, rateLimited, readJsonBody } from "@/lib/api/request";
 
 export const dynamic = "force-dynamic";
 
@@ -41,28 +41,15 @@ const chatBodySchema = z.strictObject({
 export async function POST(request: Request): Promise<Response> {
   const { key, newSessionId } = getClientIdentity(request);
   const rate = getAiRateLimiter().check(key);
-  if (!rate.allowed) {
-    return NextResponse.json(
-      { error: "rate-limited", retryAfterSeconds: rate.retryAfterSeconds },
-      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
-    );
-  }
+  if (!rate.allowed) return rateLimited(rate.retryAfterSeconds);
 
-  let rawBody: unknown;
-  try {
-    rawBody = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid-json" }, { status: 400 });
-  }
-  const parsed = chatBodySchema.safeParse(rawBody);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "invalid-body" }, { status: 400 });
-  }
+  const body = await readJsonBody(request, chatBodySchema);
+  if (!body.ok) return body.error;
 
-  const locale = parsed.data.locale;
-  const sanitized = sanitizeUserText(parsed.data.message);
+  const locale = body.data.locale;
+  const sanitized = sanitizeUserText(body.data.message);
   if (sanitized.length === 0) {
-    return NextResponse.json({ error: "empty-message" }, { status: 400 });
+    return jsonError("empty-message", 400);
   }
 
   const telemetry = getTelemetryHub().current();
@@ -127,7 +114,7 @@ export async function POST(request: Request): Promise<Response> {
       const context: ChatContext = {
         locale,
         userText: sanitized,
-        history: parsed.data.history,
+        history: body.data.history,
         telemetry,
         systemPrompt: buildConciergeSystemPrompt(locale),
         signal: request.signal,

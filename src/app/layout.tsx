@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, Noto_Sans_Arabic } from "next/font/google";
 import { type ReactNode } from "react";
-import { AppProviders } from "@/components/AppProviders";
+import { AppProviders } from "./AppProviders";
 import "./globals.css";
 
 const archivo = Archivo({

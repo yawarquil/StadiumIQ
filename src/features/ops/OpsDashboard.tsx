@@ -1,11 +1,11 @@
 "use client";
 
-import { useI18n } from "@/features/i18n/LocaleProvider";
-import { AlertFeed } from "@/features/crowd/AlertFeed";
-import { CrowdPanel } from "@/features/crowd/CrowdPanel";
-import { GateQueueBoard } from "@/features/crowd/GateQueueBoard";
+import { useI18n } from "@/components/i18n/LocaleProvider";
+import { AlertFeed } from "@/features/ops/crowd/AlertFeed";
+import { CrowdPanel } from "@/features/ops/crowd/CrowdPanel";
+import { GateQueueBoard } from "@/features/ops/crowd/GateQueueBoard";
 import { HandoverCard } from "@/features/ops/HandoverCard";
-import { useTelemetryStore } from "@/features/telemetry/store";
+import { useTelemetryStore } from "@/components/telemetry/store";
 
 /** The Ops Command Center dashboard: density map, queue board, alert feed. */
 export function OpsDashboard() {

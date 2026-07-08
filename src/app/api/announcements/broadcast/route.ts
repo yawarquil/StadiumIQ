@@ -3,6 +3,7 @@ import { z } from "zod";
 import { addAnnouncement } from "@/lib/announcements/store";
 import { requireRole } from "@/lib/auth/guard";
 import { getTelemetryHub } from "@/lib/telemetry/host";
+import { readJsonBody } from "@/lib/api/request";
 
 export const dynamic = "force-dynamic";
 
@@ -22,20 +23,12 @@ export async function POST(request: Request): Promise<NextResponse> {
   const guard = await requireRole(request, ["staff"]);
   if (guard.denied) return guard.denied;
 
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid-json" }, { status: 400 });
-  }
-  const parsed = broadcastBodySchema.safeParse(raw);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "invalid-body" }, { status: 400 });
-  }
+  const body = await readJsonBody(request, broadcastBodySchema);
+  if (!body.ok) return body.error;
 
   const announcement = addAnnouncement(
     getTelemetryHub().current().minute,
-    parsed.data.translations,
+    body.data.translations,
   );
   return NextResponse.json({ announcement }, { status: 201 });
 }

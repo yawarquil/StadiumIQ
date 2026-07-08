@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Megaphone } from "lucide-react";
-import { useI18n } from "@/features/i18n/LocaleProvider";
-import { useTelemetryStore } from "@/features/telemetry/store";
+import { useI18n } from "@/components/i18n/LocaleProvider";
+import { useTelemetryStore } from "@/components/telemetry/store";
 
 /**
  * Fan-facing announcement feed, fed by the shared telemetry stream. The

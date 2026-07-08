@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ClipboardList, Sparkles } from "lucide-react";
 import { type HandoverBriefing } from "@/lib/ai/handover";
 import { matchClockAt } from "@/lib/simulation/timeline";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
 
 /** One-click AI shift-handover briefing for the incoming crew. */

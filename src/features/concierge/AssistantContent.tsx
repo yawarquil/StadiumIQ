@@ -1,6 +1,6 @@
 "use client";
 
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { ConciergeChat } from "./ConciergeChat";
 
 /** Assistant page body (client so the heading localizes live). */

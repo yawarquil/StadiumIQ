@@ -2,7 +2,7 @@
 
 import { Globe } from "lucide-react";
 import { LOCALES, LOCALE_DISPLAY_NAMES, isLocale } from "@/lib/i18n/types";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 /** Native select for robust keyboard + SR support across all six locales. */
 export function LocaleSwitcher() {

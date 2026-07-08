@@ -8,8 +8,8 @@ import { type NodeKind } from "@/lib/nav/graph";
 import { GATE_IDS, SEAT_SECTIONS, isZoneId, type ZoneId } from "@/lib/simulation/stadium";
 import { formatMessage } from "@/lib/i18n";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
-import { useI18n } from "@/features/i18n/LocaleProvider";
-import { useTelemetryStore } from "@/features/telemetry/store";
+import { useI18n } from "@/components/i18n/LocaleProvider";
+import { useTelemetryStore } from "@/components/telemetry/store";
 import { FanMap } from "./FanMap";
 import { RouteDirections } from "./RouteDirections";
 

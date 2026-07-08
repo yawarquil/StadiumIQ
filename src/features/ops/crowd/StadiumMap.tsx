@@ -3,7 +3,7 @@
 import { memo } from "react";
 import { GATE_IDS, GATE_LETTERS } from "@/lib/simulation/stadium";
 import { NAV_NODES } from "@/lib/nav/graph";
-import { useDict } from "@/features/i18n/LocaleProvider";
+import { useDict } from "@/components/i18n/LocaleProvider";
 import {
   BOWL_LABEL_RADIUS,
   BOWL_RADII,
@@ -15,7 +15,7 @@ import {
   gateLabelPoint,
   gatePath,
   sectorPath,
-} from "./mapGeometry";
+} from "@/lib/mapGeometry";
 import { ZoneShape } from "./ZoneShape";
 import { polarPoint } from "@/lib/simulation/stadium";
 

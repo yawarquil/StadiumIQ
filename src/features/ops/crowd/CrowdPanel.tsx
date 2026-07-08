@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Map as MapIcon, Table2 } from "lucide-react";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { trendLabel, zoneDisplayName } from "@/lib/i18n/placeNames";
-import { useTelemetryStore } from "@/features/telemetry/store";
+import { useTelemetryStore } from "@/components/telemetry/store";
 import { MapLegend } from "./MapLegend";
 import { StadiumMap } from "./StadiumMap";
 import { ZoneDataTable } from "./ZoneDataTable";

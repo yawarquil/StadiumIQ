@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MessageCircleQuestion, Send } from "lucide-react";
 import { type AskOpsAnswer } from "@/lib/ai/askOps";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { BarChart } from "@/components/BarChart";
 
 /** Ops Copilot: natural-language questions over live telemetry. */

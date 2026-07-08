@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { LocaleProvider } from "@/features/i18n/LocaleProvider";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import NotFound from "./not-found";
 import ErrorBoundary from "./error";
 

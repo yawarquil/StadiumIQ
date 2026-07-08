@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
 import { LiveAnnouncer } from "@/components/LiveAnnouncer";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
-import { useI18n } from "@/features/i18n/LocaleProvider";
-import { useTelemetryStore } from "@/features/telemetry/store";
+import { useI18n } from "@/components/i18n/LocaleProvider";
+import { useTelemetryStore } from "@/components/telemetry/store";
 
 /** Dark control-room chrome shared by every /ops page. */
 export function OpsShell({

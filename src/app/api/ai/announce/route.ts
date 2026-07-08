@@ -5,6 +5,7 @@ import { getProvider } from "@/lib/ai";
 import { announceResultSchema, mockAnnounce } from "@/lib/ai/announce";
 import { sanitizeUserText } from "@/lib/ai/guards";
 import { enforceAiRateLimit, sessionCookieHeader } from "@/lib/ai/http";
+import { readJsonBody } from "@/lib/api/request";
 import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
@@ -25,18 +26,10 @@ export async function POST(request: Request): Promise<NextResponse> {
   const { denied, identity } = enforceAiRateLimit(request);
   if (denied) return denied;
 
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid-json" }, { status: 400 });
-  }
-  const parsed = announceBodySchema.safeParse(raw);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "invalid-body" }, { status: 400 });
-  }
+  const body = await readJsonBody(request, announceBodySchema);
+  if (!body.ok) return body.error;
 
-  const text = sanitizeUserText(parsed.data.text);
+  const text = sanitizeUserText(body.data.text);
   let result = mockAnnounce(text);
   if (!env.mockAi) {
     const structured = await getProvider().generateStructured({

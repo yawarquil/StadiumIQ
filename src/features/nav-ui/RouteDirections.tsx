@@ -6,7 +6,7 @@ import { buildSteps } from "@/lib/nav/directions";
 import { nodeById } from "@/lib/nav/graph";
 import { formatMessage } from "@/lib/i18n";
 import { navNodeName } from "@/lib/i18n/placeNames";
-import { useI18n } from "@/features/i18n/LocaleProvider";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 /** Localized step-by-step directions for a computed route. */
 export function RouteDirections({
