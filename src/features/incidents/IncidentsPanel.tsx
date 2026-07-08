@@ -5,6 +5,7 @@ import { AlertOctagon, CopyCheck, Sparkles } from "lucide-react";
 import { formatMessage } from "@/lib/i18n";
 import { type StoredIncident } from "@/lib/incidents/store";
 import { matchClockAt } from "@/lib/simulation/timeline";
+import { getJson } from "@/lib/api/client";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
 import { IncidentForm } from "@/components/IncidentForm";
@@ -16,14 +17,9 @@ export function IncidentsPanel() {
   const [lastTriaged, setLastTriaged] = useState<StoredIncident | null>(null);
 
   const refresh = useCallback(async () => {
-    try {
-      const response = await fetch("/api/incidents", { cache: "no-store" });
-      if (!response.ok) return;
-      const body = (await response.json()) as { incidents: readonly StoredIncident[] };
-      setIncidents(body.incidents);
-    } catch {
-      // Transient — the next refresh will catch up.
-    }
+    const outcome = await getJson<{ incidents: readonly StoredIncident[] }>("/api/incidents");
+    // Transient failure — the next refresh will catch up; keep the current log.
+    if (outcome.ok) setIncidents(outcome.data.incidents);
   }, []);
 
   useEffect(() => {

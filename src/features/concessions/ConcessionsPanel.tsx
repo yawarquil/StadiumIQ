@@ -1,13 +1,11 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
 import { Clock, ShoppingBag } from "lucide-react";
 import { formatMessage } from "@/lib/i18n";
-import { cartTotal, orderConfirmationCode, pickupMinutesFor } from "@/lib/concessions/order";
 import { CONCESSIONS } from "@/lib/simulation/stadium";
 import { useI18n } from "@/components/i18n/LocaleProvider";
-import { useTelemetryStore } from "@/components/telemetry/store";
 import { MenuRow } from "./MenuRow";
+import { useConcessionCart } from "./useConcessionCart";
 
 /**
  * Concession pre-order. Queue-aware pickup times come from live telemetry.
@@ -16,47 +14,18 @@ import { MenuRow } from "./MenuRow";
  */
 export function ConcessionsPanel() {
   const { dict } = useI18n();
-  const snapshot = useTelemetryStore((state) => state.snapshot);
-  const [standId, setStandId] = useState<string>(CONCESSIONS[0]?.id ?? "");
-  const [cart, setCart] = useState<Record<string, number>>({});
-  const [confirmation, setConfirmation] = useState<{ code: string; minutes: number } | null>(null);
-  const orderSeq = useRef(0);
-
-  const stand = useMemo(
-    () => CONCESSIONS.find((candidate) => candidate.id === standId) ?? CONCESSIONS[0],
-    [standId],
-  );
-
-  const pickupMinutes = snapshot && stand ? pickupMinutesFor(stand.id, snapshot) : null;
-
-  const lines = useMemo(() => {
-    if (!stand) return [];
-    return stand.menu
-      .filter((item) => (cart[item.id] ?? 0) > 0)
-      .map((item) => ({ item, quantity: cart[item.id] ?? 0 }));
-  }, [stand, cart]);
-
-  const total = cartTotal(
-    lines.map((line) => ({ priceUsd: line.item.priceUsd, quantity: line.quantity })),
-  );
-
-  const adjust = (itemId: string, delta: number): void => {
-    setConfirmation(null);
-    setCart((current) => {
-      const next = Math.max(0, (current[itemId] ?? 0) + delta);
-      return { ...current, [itemId]: next };
-    });
-  };
-
-  const placeOrder = (): void => {
-    if (!stand || lines.length === 0) return;
-    orderSeq.current += 1;
-    setConfirmation({
-      code: orderConfirmationCode(stand.id, orderSeq.current),
-      minutes: pickupMinutes ?? 5,
-    });
-    setCart({});
-  };
+  const {
+    stand,
+    standId,
+    selectStand,
+    cart,
+    lines,
+    total,
+    pickupMinutes,
+    confirmation,
+    adjust,
+    placeOrder,
+  } = useConcessionCart();
 
   if (!stand) return null;
 
@@ -75,9 +44,7 @@ export function ConcessionsPanel() {
           id="stand-select"
           value={standId}
           onChange={(event) => {
-            setStandId(event.target.value);
-            setCart({});
-            setConfirmation(null);
+            selectStand(event.target.value);
           }}
           className="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-sm text-ink"
         >

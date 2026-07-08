@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ClipboardList, Sparkles } from "lucide-react";
 import { type HandoverBriefing } from "@/lib/ai/handover";
 import { matchClockAt } from "@/lib/simulation/timeline";
+import { postJson } from "@/lib/api/client";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
 
@@ -18,23 +19,13 @@ export function HandoverCard() {
     if (busy) return;
     setBusy(true);
     setError(null);
-    try {
-      const response = await fetch("/api/ai/handover", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale }),
-      });
-      if (!response.ok) {
-        setError(dict.errors.aiUnavailable);
-        return;
-      }
-      const body = (await response.json()) as { briefing: HandoverBriefing };
-      setBriefing(body.briefing);
-    } catch {
+    const outcome = await postJson<{ briefing: HandoverBriefing }>("/api/ai/handover", { locale });
+    setBusy(false);
+    if (!outcome.ok) {
       setError(dict.errors.aiUnavailable);
-    } finally {
-      setBusy(false);
+      return;
     }
+    setBriefing(outcome.data.briefing);
   };
 
   return (

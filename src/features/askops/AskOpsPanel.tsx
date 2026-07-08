@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MessageCircleQuestion, Send } from "lucide-react";
 import { type AskOpsAnswer } from "@/lib/ai/askOps";
+import { postJson } from "@/lib/api/client";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { BarChart } from "@/components/BarChart";
 
@@ -29,24 +30,14 @@ export function AskOpsPanel() {
     if (trimmed.length < 3 || busy) return;
     setBusy(true);
     setError(null);
-    try {
-      const response = await fetch("/api/ai/ask-ops", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed, locale }),
-      });
-      if (!response.ok) {
-        setError(dict.errors.aiUnavailable);
-        return;
-      }
-      const result = (await response.json()) as AskOpsAnswer;
-      setExchanges((current) => [{ question: trimmed, result }, ...current].slice(0, 6));
-      setQuestion("");
-    } catch {
+    const outcome = await postJson<AskOpsAnswer>("/api/ai/ask-ops", { question: trimmed, locale });
+    setBusy(false);
+    if (!outcome.ok) {
       setError(dict.errors.aiUnavailable);
-    } finally {
-      setBusy(false);
+      return;
     }
+    setExchanges((current) => [{ question: trimmed, result: outcome.data }, ...current].slice(0, 6));
+    setQuestion("");
   };
 
   return (

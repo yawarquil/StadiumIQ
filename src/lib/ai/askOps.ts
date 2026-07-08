@@ -1,4 +1,4 @@
-import { formatMessage, getDictionary } from "@/lib/i18n";
+import { formatMessage, getDictionary, type Dictionary } from "@/lib/i18n";
 import { type Locale } from "@/lib/i18n/types";
 import { type StoredIncident } from "@/lib/incidents/store";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
@@ -41,124 +41,139 @@ function listZones(locale: Locale, zones: readonly { id: string; pct: number }[]
   return zones.map((zone) => `${zoneDisplayName(dict, zone.id)} ${zone.pct}%`).join(" · ");
 }
 
-/** Deterministic Ask Ops brain (mock mode). */
+/** Everything an intent handler needs: the raw + lowercased question, locale, live tools, and the locale's dictionary/templates. */
+interface AskOpsQuery {
+  readonly question: string;
+  readonly text: string;
+  readonly locale: Locale;
+  readonly context: AiToolContext;
+  readonly dict: Dictionary;
+  readonly templates: (typeof MOCK_TEMPLATES)[Locale];
+}
+
+/** An intent handler returns its answer when it recognizes the question, or null to defer to the next intent. */
+type AskOpsIntent = (query: AskOpsQuery) => AskOpsAnswer | null;
+
+/** "Which zones are over N%?" — threshold scan with a ranked bar chart. */
+const answerThresholdScan: AskOpsIntent = ({ question, locale, context, dict, templates }) => {
+  const overMatch = OVER_PATTERN.exec(question);
+  if (!overMatch) return null;
+  const threshold = Number(overMatch[1] ?? overMatch[2] ?? 80);
+  const hot = zonesFromTool(context)
+    .filter((zone) => zone.pct >= threshold)
+    .sort((a, b) => b.pct - a.pct);
+  if (hot.length === 0) {
+    return { answer: formatMessage(templates.askNoneOver, { pct: threshold }) };
+  }
+  return {
+    answer: formatMessage(templates.askOver, { pct: threshold, list: listZones(locale, hot.slice(0, 6)) }),
+    chart: {
+      title: `> ${threshold}%`,
+      bars: hot.slice(0, 8).map((zone) => ({ label: zoneDisplayName(dict, zone.id), value: zone.pct })),
+    },
+  };
+};
+
+/** "Compare concession waits east vs west" — two-bar average comparison. */
+const answerConcessionCompare: AskOpsIntent = ({ text, context, dict, templates }) => {
+  if (!(COMPARE_PATTERN.test(text) && CONCESSION_PATTERN.test(text))) return null;
+  const average = (stands: readonly { waitMinutes: number }[]): number =>
+    stands.length === 0
+      ? 0
+      : Math.round((stands.reduce((sum, s) => sum + s.waitMinutes, 0) / stands.length) * 10) / 10;
+  const eastMin = average(context.telemetry.concessions.filter((s) => s.concourse === "concourse-e"));
+  const westMin = average(context.telemetry.concessions.filter((s) => s.concourse === "concourse-w"));
+  const eastName = zoneDisplayName(dict, "concourse-e");
+  const westName = zoneDisplayName(dict, "concourse-w");
+  return {
+    answer: formatMessage(templates.askCompare, { a: eastName, aMin: eastMin, b: westName, bMin: westMin }),
+    chart: {
+      title: "min",
+      bars: [
+        { label: eastName, value: eastMin },
+        { label: westName, value: westMin },
+      ],
+    },
+  };
+};
+
+/** "What's busiest right now?" — top zones by occupancy. */
+const answerBusiestZones: AskOpsIntent = ({ text, locale, context, dict, templates }) => {
+  if (!BUSIEST_PATTERN.test(text)) return null;
+  const top = [...zonesFromTool(context)].sort((a, b) => b.pct - a.pct).slice(0, 5);
+  return {
+    answer: formatMessage(templates.askBusiest, { list: listZones(locale, top) }),
+    chart: {
+      title: "%",
+      bars: top.map((zone) => ({ label: zoneDisplayName(dict, zone.id), value: zone.pct })),
+    },
+  };
+};
+
+/** "Any incidents?" — summary of the incident log through the allowlisted tool. */
+const answerIncidents: AskOpsIntent = ({ text, context, templates }) => {
+  if (!INCIDENT_PATTERN.test(text)) return null;
+  const result = executeAiTool("getIncidents", { limit: 5 }, context);
+  const incidents = result.ok && Array.isArray(result.value) ? result.value : [];
+  if (incidents.length === 0) return { answer: templates.askIncidentsNone };
+  const latest = incidents[0] as { id: string; severity: string; summary: string };
+  return {
+    answer: formatMessage(templates.askIncidents, {
+      count: incidents.length,
+      latest: `${latest.id} · ${latest.severity} — ${latest.summary}`,
+    }),
+  };
+};
+
+/** "Which gates have the longest queues?" — gate waits via the queue-stats tool. */
+const answerQueues: AskOpsIntent = ({ text, context, dict, templates }) => {
+  if (!QUEUE_PATTERN.test(text)) return null;
+  const result = executeAiTool("getQueueStats", {}, context);
+  if (!result.ok || !Array.isArray(result.value)) return null;
+  const gates = result.value as readonly { gateId: string; predictedWaitMinutes: number }[];
+  const sorted = [...gates].sort((a, b) => b.predictedWaitMinutes - a.predictedWaitMinutes);
+  return {
+    answer: formatMessage(templates.askBusiest, {
+      list: sorted
+        .slice(0, 4)
+        .map((g) => `${zoneDisplayName(dict, g.gateId)} ${g.predictedWaitMinutes} ${dict.common.minutesShort}`)
+        .join(" · "),
+    }),
+    chart: {
+      title: dict.common.minutesShort,
+      bars: sorted.map((g) => ({ label: zoneDisplayName(dict, g.gateId), value: g.predictedWaitMinutes })),
+    },
+  };
+};
+
+/** Intent handlers tried in priority order; the first to recognize the question wins. */
+const ASK_OPS_INTENTS: readonly AskOpsIntent[] = [
+  answerThresholdScan,
+  answerConcessionCompare,
+  answerBusiestZones,
+  answerIncidents,
+  answerQueues,
+];
+
+/** Deterministic Ops Copilot brain (mock mode): dispatch the question to the first matching intent, else a safe fallback. */
 export function buildAskOpsAnswer(
   question: string,
   locale: Locale,
   context: AiToolContext,
 ): AskOpsAnswer {
-  const templates = MOCK_TEMPLATES[locale];
-  const dict = getDictionary(locale);
-  const text = question.toLowerCase();
-
-  const overMatch = OVER_PATTERN.exec(question);
-  if (overMatch) {
-    const threshold = Number(overMatch[1] ?? overMatch[2] ?? 80);
-    const hot = zonesFromTool(context)
-      .filter((zone) => zone.pct >= threshold)
-      .sort((a, b) => b.pct - a.pct);
-    if (hot.length === 0) {
-      return { answer: formatMessage(templates.askNoneOver, { pct: threshold }) };
-    }
-    return {
-      answer: formatMessage(templates.askOver, {
-        pct: threshold,
-        list: listZones(locale, hot.slice(0, 6)),
-      }),
-      chart: {
-        title: `> ${threshold}%`,
-        bars: hot.slice(0, 8).map((zone) => ({
-          label: zoneDisplayName(dict, zone.id),
-          value: zone.pct,
-        })),
-      },
-    };
+  const query: AskOpsQuery = {
+    question,
+    text: question.toLowerCase(),
+    locale,
+    context,
+    dict: getDictionary(locale),
+    templates: MOCK_TEMPLATES[locale],
+  };
+  for (const intent of ASK_OPS_INTENTS) {
+    const answer = intent(query);
+    if (answer) return answer;
   }
-
-  if (COMPARE_PATTERN.test(text) && CONCESSION_PATTERN.test(text)) {
-    const east = context.telemetry.concessions.filter((stand) => stand.concourse === "concourse-e");
-    const west = context.telemetry.concessions.filter((stand) => stand.concourse === "concourse-w");
-    const average = (waits: readonly { waitMinutes: number }[]): number =>
-      waits.length === 0
-        ? 0
-        : Math.round(
-            (waits.reduce((sum, stand) => sum + stand.waitMinutes, 0) / waits.length) * 10,
-          ) / 10;
-    const eastName = zoneDisplayName(dict, "concourse-e");
-    const westName = zoneDisplayName(dict, "concourse-w");
-    return {
-      answer: formatMessage(templates.askCompare, {
-        a: eastName,
-        aMin: average(east),
-        b: westName,
-        bMin: average(west),
-      }),
-      chart: {
-        title: "min",
-        bars: [
-          { label: eastName, value: average(east) },
-          { label: westName, value: average(west) },
-        ],
-      },
-    };
-  }
-
-  if (BUSIEST_PATTERN.test(text)) {
-    const top = [...zonesFromTool(context)].sort((a, b) => b.pct - a.pct).slice(0, 5);
-    return {
-      answer: formatMessage(templates.askBusiest, { list: listZones(locale, top) }),
-      chart: {
-        title: "%",
-        bars: top.map((zone) => ({ label: zoneDisplayName(dict, zone.id), value: zone.pct })),
-      },
-    };
-  }
-
-  if (INCIDENT_PATTERN.test(text)) {
-    const result = executeAiTool("getIncidents", { limit: 5 }, context);
-    const incidents = result.ok && Array.isArray(result.value) ? result.value : [];
-    if (incidents.length === 0) {
-      return { answer: templates.askIncidentsNone };
-    }
-    const latest = incidents[0] as { id: string; severity: string; summary: string };
-    return {
-      answer: formatMessage(templates.askIncidents, {
-        count: incidents.length,
-        latest: `${latest.id} · ${latest.severity} — ${latest.summary}`,
-      }),
-    };
-  }
-
-  if (QUEUE_PATTERN.test(text)) {
-    const result = executeAiTool("getQueueStats", {}, context);
-    if (result.ok && Array.isArray(result.value)) {
-      const gates = result.value as readonly {
-        gateId: string;
-        predictedWaitMinutes: number;
-      }[];
-      const sorted = [...gates].sort((a, b) => b.predictedWaitMinutes - a.predictedWaitMinutes);
-      return {
-        answer: formatMessage(templates.askBusiest, {
-          list: sorted
-            .slice(0, 4)
-            .map(
-              (gate) =>
-                `${zoneDisplayName(dict, gate.gateId)} ${gate.predictedWaitMinutes} ${dict.common.minutesShort}`,
-            )
-            .join(" · "),
-        }),
-        chart: {
-          title: dict.common.minutesShort,
-          bars: sorted.map((gate) => ({
-            label: zoneDisplayName(dict, gate.gateId),
-            value: gate.predictedWaitMinutes,
-          })),
-        },
-      };
-    }
-  }
-
-  return { answer: templates.askFallback };
+  return { answer: query.templates.askFallback };
 }
 
 export type { StoredIncident };

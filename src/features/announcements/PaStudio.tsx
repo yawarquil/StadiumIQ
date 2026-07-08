@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { CheckCircle2, Languages, Megaphone, TriangleAlert } from "lucide-react";
-import { type AnnounceResult } from "@/lib/ai/announce";
 import { formatMessage } from "@/lib/i18n";
 import { LOCALES, LOCALE_DISPLAY_NAMES, type Locale } from "@/lib/i18n/types";
 import { dirFor } from "@/lib/i18n";
 import { useI18n } from "@/components/i18n/LocaleProvider";
+import { usePaStudio } from "./usePaStudio";
 
 /**
  * PA Announcement Studio: compose in English → AI generates six locales +
@@ -15,58 +14,7 @@ import { useI18n } from "@/components/i18n/LocaleProvider";
  */
 export function PaStudio() {
   const { dict } = useI18n();
-  const [draft, setDraft] = useState("");
-  const [result, setResult] = useState<AnnounceResult | null>(null);
-  const [phase, setPhase] = useState<"idle" | "generating" | "review" | "broadcasting" | "sent">(
-    "idle",
-  );
-  const [error, setError] = useState<string | null>(null);
-
-  const generate = async (): Promise<void> => {
-    if (draft.trim().length < 5 || phase === "generating") return;
-    setPhase("generating");
-    setError(null);
-    try {
-      const response = await fetch("/api/ai/announce", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: draft.trim() }),
-      });
-      if (!response.ok) {
-        setError(dict.errors.aiUnavailable);
-        setPhase("idle");
-        return;
-      }
-      const body = (await response.json()) as { result: AnnounceResult };
-      setResult(body.result);
-      setPhase("review");
-    } catch {
-      setError(dict.errors.aiUnavailable);
-      setPhase("idle");
-    }
-  };
-
-  const broadcast = async (): Promise<void> => {
-    if (!result || phase === "broadcasting") return;
-    setPhase("broadcasting");
-    setError(null);
-    try {
-      const response = await fetch("/api/announcements/broadcast", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ translations: result.translations }),
-      });
-      if (!response.ok) {
-        setError(dict.errors.genericBody);
-        setPhase("review");
-        return;
-      }
-      setPhase("sent");
-    } catch {
-      setError(dict.errors.genericBody);
-      setPhase("review");
-    }
-  };
+  const { draft, editDraft, result, phase, error, generate, broadcast } = usePaStudio();
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
@@ -80,9 +28,7 @@ export function PaStudio() {
           id="pa-draft"
           value={draft}
           onChange={(event) => {
-            setDraft(event.target.value);
-            setPhase("idle");
-            setResult(null);
+            editDraft(event.target.value);
           }}
           placeholder={dict.ops.composePlaceholder}
           rows={3}

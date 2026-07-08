@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { KeyRound, LogIn } from "lucide-react";
+import { postJson } from "@/lib/api/client";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 
@@ -33,29 +34,20 @@ export function LoginForm({ from }: { readonly from: string | null }) {
     if (busy) return;
     setBusy(true);
     setError(null);
-    try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      if (response.status === 429) {
-        setError(dict.auth.rateLimited);
-        return;
-      }
-      if (!response.ok) {
-        setError(dict.auth.invalidCredentials);
-        return;
-      }
-      const body = (await response.json()) as { role: "staff" | "volunteer" };
-      const fallback = body.role === "staff" ? "/ops" : "/volunteer";
-      router.push(from ?? fallback);
-      router.refresh();
-    } catch {
-      setError(dict.errors.genericBody);
-    } finally {
-      setBusy(false);
+    const outcome = await postJson<{ role: "staff" | "volunteer" }>("/api/auth/login", {
+      email,
+      password,
+    });
+    setBusy(false);
+    if (!outcome.ok) {
+      if (outcome.status === 429) setError(dict.auth.rateLimited);
+      else if (outcome.status === 0) setError(dict.errors.genericBody);
+      else setError(dict.auth.invalidCredentials);
+      return;
     }
+    const fallback = outcome.data.role === "staff" ? "/ops" : "/volunteer";
+    router.push(from ?? fallback);
+    router.refresh();
   };
 
   return (

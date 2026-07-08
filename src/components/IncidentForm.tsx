@@ -5,6 +5,7 @@ import { formatMessage } from "@/lib/i18n";
 import { INCIDENT_CATEGORIES, type IncidentCategory } from "@/lib/ai/triage";
 import { type StoredIncident } from "@/lib/incidents/store";
 import { ZONE_IDS } from "@/lib/simulation/stadium";
+import { postJson } from "@/lib/api/client";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
 
@@ -42,29 +43,23 @@ export function IncidentForm({
     if (description.trim().length < 5 || busy) return;
     setBusy(true);
     setError(null);
-    try {
-      const response = await fetch("/api/ai/triage", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, zoneId, description: description.trim(), source }),
-      });
-      if (response.status === 429) {
-        const retryAfter = response.headers.get("Retry-After") ?? "30";
-        setError(formatMessage(dict.errors.rateLimited, { seconds: retryAfter }));
-        return;
-      }
-      if (!response.ok) {
-        setError(dict.errors.genericBody);
-        return;
-      }
-      const body = (await response.json()) as { incident: StoredIncident };
-      setDescription("");
-      onTriaged(body.incident);
-    } catch {
-      setError(dict.errors.genericBody);
-    } finally {
-      setBusy(false);
+    const outcome = await postJson<{ incident: StoredIncident }>("/api/ai/triage", {
+      category,
+      zoneId,
+      description: description.trim(),
+      source,
+    });
+    setBusy(false);
+    if (!outcome.ok) {
+      setError(
+        outcome.status === 429
+          ? formatMessage(dict.errors.rateLimited, { seconds: outcome.retryAfterSeconds ?? 30 })
+          : dict.errors.genericBody,
+      );
+      return;
     }
+    setDescription("");
+    onTriaged(outcome.data.incident);
   };
 
   return (

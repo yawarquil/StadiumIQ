@@ -6,6 +6,7 @@ import { formatMessage } from "@/lib/i18n";
 import { type StoredIncident } from "@/lib/incidents/store";
 import { matchClockAt } from "@/lib/simulation/timeline";
 import { GATE_LETTERS, isGateId } from "@/lib/simulation/stadium";
+import { getJson } from "@/lib/api/client";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
 import { useTelemetryStore } from "@/components/telemetry/store";
@@ -25,14 +26,10 @@ export function VolunteerHub({ post }: { readonly post: string }) {
   const [reports, setReports] = useState<readonly StoredIncident[]>([]);
 
   const refresh = useCallback(async () => {
-    try {
-      const response = await fetch("/api/incidents", { cache: "no-store" });
-      if (!response.ok) return;
-      const body = (await response.json()) as { incidents: readonly StoredIncident[] };
-      setReports(body.incidents.filter((incident) => incident.source === "volunteer").slice(0, 5));
-    } catch {
-      // Transient — next refresh recovers.
-    }
+    const outcome = await getJson<{ incidents: readonly StoredIncident[] }>("/api/incidents");
+    // Transient failure — the next refresh recovers, so leave prior reports in place.
+    if (!outcome.ok) return;
+    setReports(outcome.data.incidents.filter((i) => i.source === "volunteer").slice(0, 5));
   }, []);
 
   useEffect(() => {

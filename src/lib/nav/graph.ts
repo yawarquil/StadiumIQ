@@ -128,69 +128,77 @@ function euclid(a: Point, b: Point): number {
   return Math.round(Math.hypot(a.x - b.x, a.y - b.y));
 }
 
-function buildGraph(): { nodes: readonly NavNode[]; edges: readonly NavEdge[] } {
-  const nodes: NavNode[] = [];
-  const edges: NavEdge[] = [];
-  const nodeIndex = new Map<string, NavNode>();
+/** Which concourse zone a walkway ring node sits in (built once from QUADRANTS). */
+const WALK_CONCOURSE: ReadonlyMap<string, ConcourseId> = new Map(
+  QUADRANTS.flatMap((q) => q.walkNodes.map((walkId) => [walkId, q.concourse] as const)),
+);
+/** Which compass direction a walkway ring node faces (built once from QUADRANTS). */
+const WALK_DIRECTION: ReadonlyMap<string, Direction> = new Map(
+  QUADRANTS.flatMap((q) => q.walkNodes.map((walkId) => [walkId, q.direction] as const)),
+);
 
-  const addNode = (node: NavNode): void => {
-    nodes.push(node);
-    nodeIndex.set(node.id, node);
-  };
-  const addEdge = (from: string, to: string, distanceM: number, mode: EdgeMode, zone: ZoneId) => {
-    edges.push({ from, to, distanceM, mode, zone });
-  };
-  const pointOf = (id: string): Point => {
-    const node = nodeIndex.get(id);
-    /* v8 ignore next -- construction order guarantees nodes exist before use. */
-    if (!node) throw new Error(`nav graph: unknown node ${id}`);
-    return node.point;
-  };
+/**
+ * Mutable accumulator handed to each construction phase so the phases stay
+ * small, independently readable functions instead of one 200-line builder.
+ */
+interface GraphBuilder {
+  readonly addNode: (node: NavNode) => void;
+  readonly addEdge: (from: string, to: string, distanceM: number, mode: EdgeMode, zone: ZoneId) => void;
+  readonly pointOf: (id: string) => Point;
+}
 
-  const concourseOfWalk = new Map<string, ConcourseId>();
-  const directionOfWalk = new Map<string, Direction>();
-  for (const quadrant of QUADRANTS) {
-    for (const walkId of quadrant.walkNodes) {
-      concourseOfWalk.set(walkId, quadrant.concourse);
-      directionOfWalk.set(walkId, quadrant.direction);
-    }
-  }
-
-  // Gates + their walkway nodes (ramped, at grade).
+/** Gates and their at-grade walkway ring nodes, joined by ramps. */
+function addGatesAndWalkways(b: GraphBuilder): void {
   for (const gate of GATE_SEQUENCE) {
-    const letter = GATE_LETTERS[gate];
-    const angle = GATE_ANGLES[gate];
     const walkId = walkIdFor(gate);
-    const concourse = concourseOfWalk.get(walkId);
-    const direction = directionOfWalk.get(walkId);
+    const concourse = WALK_CONCOURSE.get(walkId);
+    const direction = WALK_DIRECTION.get(walkId);
     /* v8 ignore next -- QUADRANTS covers all eight walkway nodes. */
     if (!concourse || !direction) throw new Error(`nav graph: unmapped walkway ${walkId}`);
-
-    addNode({
+    const angle = GATE_ANGLES[gate];
+    b.addNode({
       id: gate,
       kind: "gate",
       point: polarPoint(180, angle),
       zone: gate,
-      label: { type: "gate", letter },
+      label: { type: "gate", letter: GATE_LETTERS[gate] },
     });
-    addNode({
+    b.addNode({
       id: walkId,
       kind: "walk",
       point: polarPoint(150, angle),
       zone: concourse,
       label: { type: "concourse", direction },
     });
-    addEdge(gate, walkId, 30, "ramp", gate);
+    b.addEdge(gate, walkId, 30, "ramp", gate);
   }
+}
 
-  // Concourse ring. Each edge is congested by the quadrant its midpoint
-  // physically crosses (e.g. the walk-h → walk-a stretch is North Concourse),
-  // so a quadrant owns the two edges meeting at its center and boundary
-  // nodes always have an escape through the neighboring quadrant.
-  const circularDistance = (a: number, b: number): number => {
-    const diff = Math.abs(((a - b + 540) % 360) - 180);
-    return diff;
-  };
+const circularDistance = (a: number, b: number): number => Math.abs(((a - b + 540) % 360) - 180);
+
+/** Nearest quadrant (by compass angle) that owns a concourse-ring edge midpoint. */
+function ringEdgeOwner(midAngle: number): QuadrantLayout {
+  let owner: QuadrantLayout | null = null;
+  for (const quadrant of QUADRANTS) {
+    if (
+      owner === null ||
+      circularDistance(midAngle, DIRECTION_ANGLE[quadrant.direction]) <
+        circularDistance(midAngle, DIRECTION_ANGLE[owner.direction])
+    ) {
+      owner = quadrant;
+    }
+  }
+  /* v8 ignore next -- QUADRANTS is a non-empty constant, the loop always picks one. */
+  if (owner === null) throw new Error(`nav graph: no owner for ring edge at ${midAngle}`);
+  return owner;
+}
+
+/**
+ * The concourse ring. Each edge is congested by the quadrant its midpoint
+ * physically crosses, so a quadrant owns the two edges meeting at its center
+ * and boundary nodes always have an escape through the neighboring quadrant.
+ */
+function addConcourseRing(b: GraphBuilder): void {
   for (let i = 0; i < GATE_SEQUENCE.length; i++) {
     const currentGate = GATE_SEQUENCE[i];
     const nextGate = GATE_SEQUENCE[(i + 1) % GATE_SEQUENCE.length];
@@ -202,27 +210,17 @@ function buildGraph(): { nodes: readonly NavNode[]; edges: readonly NavEdge[] } 
       if (angleA < angleB) angleA += 360;
       else angleB += 360;
     }
-    const midAngle = (angleA + angleB) / 2;
-    let owner: QuadrantLayout | null = null;
-    for (const quadrant of QUADRANTS) {
-      if (
-        owner === null ||
-        circularDistance(midAngle, DIRECTION_ANGLE[quadrant.direction]) <
-          circularDistance(midAngle, DIRECTION_ANGLE[owner.direction])
-      ) {
-        owner = quadrant;
-      }
-    }
-    /* v8 ignore next -- QUADRANTS is a non-empty constant, the loop always picks one. */
-    if (owner === null) throw new Error(`nav graph: no owner for ring edge at ${midAngle}`);
-    addEdge(walkIdFor(currentGate), walkIdFor(nextGate), 115, "walk", owner.concourse);
+    const owner = ringEdgeOwner((angleA + angleB) / 2);
+    b.addEdge(walkIdFor(currentGate), walkIdFor(nextGate), 115, "walk", owner.concourse);
   }
+}
 
-  // Bowl entries, elevators, sections, accessible seating, POIs per quadrant.
+/** Per-quadrant bowl entry, elevator, accessible-seating node, restrooms and first-aid post. */
+function addQuadrantFeatures(b: GraphBuilder): void {
   for (const quadrant of QUADRANTS) {
     const angle = DIRECTION_ANGLE[quadrant.direction];
     const entryId = `entry-${quadrant.concourse.slice(-1)}`;
-    addNode({
+    b.addNode({
       id: entryId,
       kind: "bowl-entry",
       point: polarPoint(120, angle),
@@ -231,114 +229,143 @@ function buildGraph(): { nodes: readonly NavNode[]; edges: readonly NavEdge[] } 
     });
 
     for (const walkId of quadrant.walkNodes) {
-      addEdge(walkId, entryId, euclid(pointOf(walkId), pointOf(entryId)), "stairs", quadrant.bowl);
+      b.addEdge(walkId, entryId, euclid(b.pointOf(walkId), b.pointOf(entryId)), "stairs", quadrant.bowl);
     }
-    addEdge(
+    b.addEdge(
       quadrant.primary,
       entryId,
-      euclid(pointOf(quadrant.primary), pointOf(entryId)) + 25,
+      euclid(b.pointOf(quadrant.primary), b.pointOf(entryId)) + 25,
       "elevator",
       quadrant.bowl,
     );
 
     const accessId = `access-${quadrant.concourse.slice(-1)}`;
-    addNode({
+    b.addNode({
       id: accessId,
       kind: "accessible-seating",
       point: polarPoint(110, angle + 12),
       zone: quadrant.bowl,
       label: { type: "accessibleSeating", direction: quadrant.direction },
     });
-    addEdge(quadrant.primary, accessId, 60, "ramp", quadrant.concourse);
+    b.addEdge(quadrant.primary, accessId, 60, "ramp", quadrant.concourse);
 
     quadrant.walkNodes.forEach((walkId, index) => {
       const restroomId = `restroom-${quadrant.concourse.slice(-1)}-${index + 1}`;
-      addNode({
+      b.addNode({
         id: restroomId,
         kind: "restroom",
         point: polarPoint(158, angle + (index === 0 ? -18 : 18)),
         zone: quadrant.concourse,
         label: { type: "restroom", direction: quadrant.direction },
       });
-      addEdge(walkId, restroomId, 15, "walk", quadrant.concourse);
+      b.addEdge(walkId, restroomId, 15, "walk", quadrant.concourse);
     });
 
     const aidId = `aid-${quadrant.concourse.slice(-1)}`;
-    addNode({
+    b.addNode({
       id: aidId,
       kind: "first-aid",
       point: polarPoint(160, angle + 6),
       zone: quadrant.concourse,
       label: { type: "firstAid", direction: quadrant.direction },
     });
-    addEdge(quadrant.primary, aidId, 18, "walk", quadrant.concourse);
+    b.addEdge(quadrant.primary, aidId, 18, "walk", quadrant.concourse);
   }
+}
 
-  // Seat sections hang off their quadrant's bowl entry.
+/** Seat sections, each hanging off its quadrant's bowl entry. */
+function addSeatSections(b: GraphBuilder): void {
   for (const section of SEAT_SECTIONS) {
     const quadrant = QUADRANTS.find((candidate) => candidate.bowl === section.bowl);
     /* v8 ignore next -- every section's bowl id maps to a quadrant. */
     if (!quadrant) throw new Error(`nav graph: no quadrant for section ${section.id}`);
     const nodeId = `section-${section.id}`;
-    addNode({
+    b.addNode({
       id: nodeId,
       kind: "section",
       point: section.point,
       zone: section.bowl,
       label: { type: "section", number: section.id },
     });
-    addEdge(
-      `entry-${quadrant.concourse.slice(-1)}`,
-      nodeId,
-      section.entryDistanceM,
-      "walk",
-      section.bowl,
-    );
+    b.addEdge(`entry-${quadrant.concourse.slice(-1)}`, nodeId, section.entryDistanceM, "walk", section.bowl);
   }
+}
 
-  // Concession stands: slots 0-2 attach to the quadrant's first walkway node,
-  // slots 3-5 to the second.
+/** Concession stands: slots 0-2 attach to a quadrant's first walkway node, 3-5 to the second. */
+function addConcessions(b: GraphBuilder): void {
   for (const stand of CONCESSIONS) {
     const quadrant = QUADRANTS.find((candidate) => candidate.concourse === stand.concourse);
     /* v8 ignore next -- every stand's concourse id maps to a quadrant. */
     if (!quadrant) throw new Error(`nav graph: no quadrant for stand ${stand.id}`);
     const walkId = stand.quadrantSlot < 3 ? quadrant.walkNodes[0] : quadrant.walkNodes[1];
-    addNode({
+    b.addNode({
       id: stand.id,
       kind: "concession",
       point: stand.point,
       zone: stand.concourse,
       label: { type: "concession", name: stand.name },
     });
-    addEdge(walkId, stand.id, 12 + (stand.quadrantSlot % 3) * 4, "walk", stand.concourse);
+    b.addEdge(walkId, stand.id, 12 + (stand.quadrantSlot % 3) * 4, "walk", stand.concourse);
   }
+}
 
+/** Prayer room and guest-services posts hanging off the walkway ring. */
+function addAmenities(b: GraphBuilder): void {
   // Prayer room (West Concourse, by Gate G — mirrored in the knowledge base).
-  addNode({
+  b.addNode({
     id: "prayer-w",
     kind: "prayer",
     point: polarPoint(162, 172),
     zone: "concourse-w",
     label: { type: "prayer" },
   });
-  addEdge("walk-g", "prayer-w", 20, "walk", "concourse-w");
+  b.addEdge("walk-g", "prayer-w", 20, "walk", "concourse-w");
 
   // Guest services beside Gates A, C, E and G (wheelchair loan, lost & found…).
   for (const gate of ["gate-a", "gate-c", "gate-e", "gate-g"] as const) {
     const walkId = walkIdFor(gate);
-    const concourse = concourseOfWalk.get(walkId);
+    const concourse = WALK_CONCOURSE.get(walkId);
     /* v8 ignore next -- QUADRANTS covers all eight walkway nodes. */
     if (!concourse) throw new Error(`nav graph: unmapped walkway ${walkId}`);
-    const serviceId = `services-${gate.slice(-1)}`;
-    addNode({
-      id: serviceId,
+    b.addNode({
+      id: `services-${gate.slice(-1)}`,
       kind: "services",
       point: polarPoint(168, GATE_ANGLES[gate] - 8),
       zone: concourse,
       label: { type: "services", letter: GATE_LETTERS[gate] },
     });
-    addEdge(walkId, serviceId, 12, "walk", concourse);
+    b.addEdge(walkId, `services-${gate.slice(-1)}`, 12, "walk", concourse);
   }
+}
+
+/** Assemble the full venue graph by running each construction phase in dependency order. */
+function buildGraph(): { nodes: readonly NavNode[]; edges: readonly NavEdge[] } {
+  const nodes: NavNode[] = [];
+  const edges: NavEdge[] = [];
+  const nodeIndex = new Map<string, NavNode>();
+  const builder: GraphBuilder = {
+    addNode: (node) => {
+      nodes.push(node);
+      nodeIndex.set(node.id, node);
+    },
+    addEdge: (from, to, distanceM, mode, zone) => {
+      edges.push({ from, to, distanceM, mode, zone });
+    },
+    pointOf: (id) => {
+      const node = nodeIndex.get(id);
+      /* v8 ignore next -- construction order guarantees nodes exist before use. */
+      if (!node) throw new Error(`nav graph: unknown node ${id}`);
+      return node.point;
+    },
+  };
+
+  // Order matters: later phases read points/nodes the earlier phases added.
+  addGatesAndWalkways(builder);
+  addConcourseRing(builder);
+  addQuadrantFeatures(builder);
+  addSeatSections(builder);
+  addConcessions(builder);
+  addAmenities(builder);
 
   return { nodes, edges };
 }
