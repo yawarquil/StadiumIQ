@@ -8,6 +8,7 @@
 export const en = {
   common: {
     appName: "StadiumIQ",
+    toggleTheme: "Toggle light / dark theme",
     simulatedBadge: "Simulated telemetry · seed 2026",
     loading: "Loading…",
     retry: "Try again",

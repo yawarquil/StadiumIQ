@@ -19,7 +19,7 @@ export function RouteDirections({
   const { dict } = useI18n();
   return (
     <section aria-labelledby="directions-heading" className="flex flex-col gap-2">
-      <h2 id="directions-heading" className="text-lg font-bold text-ink">
+      <h2 id="directions-heading" className="text-lg font-bold text-fg">
         {dict.navigate.directionsHeading}
       </h2>
       <p className="font-mono text-sm font-semibold text-pitch">
@@ -29,7 +29,7 @@ export function RouteDirections({
         })}
       </p>
       {congested && (
-        <p className="text-xs font-medium text-amber-700">{dict.navigate.congestionNote}</p>
+        <p className="text-xs font-medium text-warn">{dict.navigate.congestionNote}</p>
       )}
       <ol className="flex flex-col gap-1.5">
         {buildSteps(route).map((step, index) => {
@@ -46,7 +46,7 @@ export function RouteDirections({
           return (
             <li
               key={`${step.kind}-${step.nodeId}-${String(index)}`}
-              className="flex items-start gap-2 text-sm text-ink"
+              className="flex items-start gap-2 text-sm text-fg"
             >
               {step.kind === "arrive" ? (
                 <CornerDownRight
@@ -55,7 +55,7 @@ export function RouteDirections({
                   className="mt-0.5 shrink-0 text-pitch rtl:-scale-x-100"
                 />
               ) : (
-                <Footprints size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-zinc-500" />
+                <Footprints size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-fg-subtle" />
               )}
               {formatMessage(template, { place, distance: step.distanceM })}
             </li>

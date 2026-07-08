@@ -6,39 +6,102 @@
 @theme inline {
   --font-sans: var(--font-archivo), var(--font-noto-arabic), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+
+  /* Semantic color tokens — all resolve to runtime CSS vars that flip between
+     the light and "broadcast night" (dark) themes below. Utilities like
+     bg-bg / bg-surface / text-fg / text-accent therefore theme automatically.
+     Backward-compat aliases (cloud, edge, ink-soft, live…) map the original
+     ops vocabulary onto the same tokens so those classes flip too. */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+  --color-pitch: var(--pitch);
+  --color-gold: var(--gold);
+  --color-gold-fg: var(--gold-fg);
+  --color-warn: var(--warn);
+  --color-alert: var(--alert);
+  --color-alert-fg: var(--alert-fg);
+
+  /* Aliases for the original token vocabulary (kept so existing classes flip). */
+  --color-cloud: var(--fg);
+  --color-cloud-muted: var(--fg-muted);
+  --color-edge: var(--line);
+  --color-ink-soft: var(--surface-2);
+  --color-surface-raised: var(--surface-2);
+  --color-live: var(--accent);
 }
 
-/* StadiumIQ palette. Dark "control room" register for Ops; light concourse
-   register for fan surfaces. Shared ink + pitch green tie the two together.
-   All text pairings meet WCAG AA 4.5:1 (see ACCESSIBILITY.md). */
-@theme {
-  --color-ink: #0b1220;
-  --color-ink-soft: #1c2942;
-  --color-surface: #111a2e;
-  --color-surface-raised: #16213a;
-  --color-edge: #263657;
-  --color-cloud: #e8edf7;
-  --color-cloud-muted: #9fb0cd;
-  --color-live: #22d3ee;
-  --color-pitch: #0d6b45;
-  --color-gold: #eab308;
-  --color-alert: #f87171;
+/* ── Light theme (default) — clean broadcast daylight ───────────────────── */
+:root {
+  --bg: #eef2f7;
+  --surface: #ffffff;
+  --surface-2: #f2f5fb;
+  --line: #d7deea;
+  --fg: #0b1220;
+  --fg-muted: #46546d;
+  --fg-subtle: #5b6a82;
+  --accent: #0e7490; /* teal-700 — AA on white */
+  --accent-fg: #ffffff;
+  --brand: #0d6b45; /* solid green fill (white text) */
+  --brand-fg: #ffffff;
+  --pitch: #0d6b45; /* green text/interactive */
+  --gold: #eab308; /* bright gold fill */
+  --gold-fg: #0b1220; /* dark text on gold */
+  --warn: #8f5606; /* gold-ish TEXT on light */
+  --alert: #b91c1c;
+  --alert-fg: #ffffff;
+  color-scheme: light;
+}
+
+/* ── Dark theme — "Premium Broadcast Night" (Direction A) ───────────────── */
+.dark {
+  --bg: #060a12;
+  --surface: #0d1526;
+  --surface-2: #152134;
+  --line: #25334f;
+  --fg: #eef3fb;
+  --fg-muted: #a6b7d4;
+  --fg-subtle: #8698b7;
+  --accent: #22d3ee; /* electric cyan */
+  --accent-fg: #041520;
+  --brand: #0d6b45;
+  --brand-fg: #ffffff;
+  --pitch: #34d399; /* bright emerald text on dark */
+  --gold: #eab308;
+  --gold-fg: #0b1220;
+  --warn: #f5c518; /* broadcast gold TEXT on dark */
+  --alert: #fb7185;
+  --alert-fg: #12040a;
+  color-scheme: dark;
 }
 
 body {
-  background: #ffffff;
-  color: var(--color-ink);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* Broadcast-night ambience: a soft cyan/green stadium-light glow behind the
+   dark theme. Fixed, non-interactive, and free (single gradient, no assets). */
+.dark body {
+  background:
+    radial-gradient(1200px 600px at 78% -8%, rgba(34, 211, 238, 0.1), transparent 60%),
+    radial-gradient(1000px 620px at 10% 108%, rgba(13, 107, 69, 0.14), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
 }
 
 /* Visible focus indicator everywhere (WCAG 2.4.7). */
 :focus-visible {
-  outline: 3px solid #2563eb;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
-}
-
-/* Higher-visibility focus ring on the dark ops register. */
-.theme-ops :focus-visible {
-  outline-color: #67e8f9;
 }
 
 /* SVG map zones: focus is drawn on the shape itself. */
@@ -46,7 +109,7 @@ body {
   outline: none;
 }
 .zone-shape:focus-visible .zone-fill {
-  stroke: #67e8f9;
+  stroke: var(--accent);
   stroke-width: 3px;
 }
 

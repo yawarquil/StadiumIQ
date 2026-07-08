@@ -48,7 +48,7 @@ export function ConciergeChat() {
               onClick={() => {
                 void send(suggestion);
               }}
-              className="flex min-h-11 items-center gap-2.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-start text-sm font-medium text-ink shadow-sm transition-colors hover:border-pitch hover:text-pitch"
+              className="flex min-h-11 items-center gap-2.5 rounded-xl border border-line bg-surface px-4 py-2.5 text-start text-sm font-medium text-fg shadow-sm transition-colors hover:border-pitch hover:text-pitch"
             >
               <Sparkles size={15} aria-hidden="true" className="shrink-0 text-pitch" />
               {suggestion}
@@ -82,14 +82,14 @@ export function ConciergeChat() {
           placeholder={dict.assistant.inputPlaceholder}
           maxLength={2000}
           rows={2}
-          className="min-h-11 flex-1 resize-none rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-zinc-500"
+          className="min-h-11 flex-1 resize-none rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-fg placeholder:text-fg-subtle"
         />
         {isStreaming ? (
           <button
             type="button"
             onClick={stop}
             aria-label={dict.common.cancel}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-300 bg-white text-ink transition-colors hover:border-red-500 hover:text-red-600"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface text-fg transition-colors hover:border-red-500 hover:text-alert"
           >
             <CircleStop size={18} aria-hidden="true" />
           </button>
@@ -98,7 +98,7 @@ export function ConciergeChat() {
             type="submit"
             aria-label={dict.common.send}
             disabled={draft.trim().length === 0}
-            className="flex h-11 w-11 items-center justify-center rounded-xl bg-pitch text-white transition-colors hover:bg-pitch/90 disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-white transition-colors hover:bg-brand/90 disabled:opacity-40"
           >
             <SendHorizonal size={18} aria-hidden="true" className="rtl:-scale-x-100" />
           </button>
@@ -108,13 +108,13 @@ export function ConciergeChat() {
             type="button"
             onClick={clear}
             aria-label={dict.assistant.clearChat}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-300 bg-white text-zinc-600 transition-colors hover:text-ink"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface text-fg-muted transition-colors hover:text-fg"
           >
             <Eraser size={18} aria-hidden="true" />
           </button>
         )}
       </form>
-      <p className="text-xs text-zinc-600">{dict.assistant.disclaimer}</p>
+      <p className="text-xs text-fg-muted">{dict.assistant.disclaimer}</p>
     </div>
   );
 }
@@ -124,26 +124,26 @@ function MessageBubble({ message }: { readonly message: ConciergeMessage }) {
 
   if (message.role === "user") {
     return (
-      <li className="ms-auto max-w-[85%] rounded-2xl rounded-ee-md bg-pitch px-4 py-2.5 text-sm font-medium text-white">
+      <li className="ms-auto max-w-[85%] rounded-2xl rounded-ee-md bg-brand px-4 py-2.5 text-sm font-medium text-white">
         {message.text}
       </li>
     );
   }
 
   return (
-    <li className="me-auto max-w-[85%] rounded-2xl rounded-es-md border border-zinc-200 bg-white px-4 py-2.5 text-sm text-ink shadow-sm">
+    <li className="me-auto max-w-[85%] rounded-2xl rounded-es-md border border-line bg-surface px-4 py-2.5 text-sm text-fg shadow-sm">
       {message.text.length > 0 && <p className="whitespace-pre-wrap">{message.text}</p>}
       {message.status === "streaming" && (
         <span
           aria-hidden="true"
-          className="live-dot ms-1 inline-block h-3 w-1.5 rounded-sm bg-pitch align-text-bottom"
+          className="live-dot ms-1 inline-block h-3 w-1.5 rounded-sm bg-brand align-text-bottom"
         />
       )}
       {message.status === "error" && (
-        <p className="mt-1 text-xs font-medium text-red-700">{dict.errors.aiUnavailable}</p>
+        <p className="mt-1 text-xs font-medium text-alert">{dict.errors.aiUnavailable}</p>
       )}
       {message.status === "rate-limited" && (
-        <p className="mt-1 text-xs font-medium text-red-700">
+        <p className="mt-1 text-xs font-medium text-alert">
           {formatMessage(dict.errors.rateLimited, {
             seconds: message.retryAfterSeconds ?? 30,
           })}

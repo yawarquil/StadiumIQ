@@ -1,33 +1,69 @@
 import { describe, expect, it } from "vitest";
 
 /**
- * Palette contrast audit (WCAG 2.2 AA 1.4.3 / 1.4.11). The hexes mirror the
- * `@theme` tokens in `src/app/globals.css`; this test computes the contrast of
- * every text/background pair the UI actually renders and fails if a normal-text
- * pair drops below 4.5:1 (or a decorative/icon pair below 3:1). axe-core
- * enforces this on every rendered route (e2e/a11y.spec.ts); this pins it at the
- * palette level so a token edit can't silently regress contrast.
+ * Palette contrast audit (WCAG 2.2 AA 1.4.3). The hexes mirror the light and
+ * dark ("Premium Broadcast Night") token sets in `src/app/globals.css`; this
+ * test computes the contrast of every text/background pair the UI actually
+ * renders — in BOTH themes — and fails if a normal-text pair drops below
+ * 4.5:1. axe-core enforces this on the rendered routes (e2e/a11y.spec.ts);
+ * this pins it at the palette level so a token edit can't silently regress.
  */
-const C = {
-  ink: "#0b1220",
-  inkSoft: "#1c2942",
-  surface: "#111a2e",
-  surfaceRaised: "#16213a",
-  edge: "#263657",
-  cloud: "#e8edf7",
-  cloudMuted: "#9fb0cd",
-  live: "#22d3ee",
+interface Theme {
+  readonly bg: string;
+  readonly surface: string;
+  readonly surface2: string;
+  readonly fg: string;
+  readonly fgMuted: string;
+  readonly fgSubtle: string;
+  readonly accent: string;
+  readonly accentFg: string;
+  readonly brand: string;
+  readonly brandFg: string;
+  readonly pitch: string;
+  readonly gold: string;
+  readonly goldFg: string;
+  readonly warn: string;
+  readonly alert: string;
+  readonly alertFg: string;
+}
+
+const LIGHT: Theme = {
+  bg: "#eef2f7",
+  surface: "#ffffff",
+  surface2: "#f2f5fb",
+  fg: "#0b1220",
+  fgMuted: "#46546d",
+  fgSubtle: "#5b6a82",
+  accent: "#0e7490",
+  accentFg: "#ffffff",
+  brand: "#0d6b45",
+  brandFg: "#ffffff",
   pitch: "#0d6b45",
   gold: "#eab308",
-  alert: "#f87171",
-  white: "#ffffff",
-  // Tailwind grays used on the light fan surfaces.
-  zinc500: "#71717a",
-  zinc600: "#52525b",
-  zinc700: "#3f3f46",
-  amber700: "#b45309",
-  red700: "#b91c1c",
-} as const;
+  goldFg: "#0b1220",
+  warn: "#8f5606",
+  alert: "#b91c1c",
+  alertFg: "#ffffff",
+};
+
+const DARK: Theme = {
+  bg: "#060a12",
+  surface: "#0d1526",
+  surface2: "#152134",
+  fg: "#eef3fb",
+  fgMuted: "#a6b7d4",
+  fgSubtle: "#8698b7",
+  accent: "#22d3ee",
+  accentFg: "#041520",
+  brand: "#0d6b45",
+  brandFg: "#ffffff",
+  pitch: "#34d399",
+  gold: "#eab308",
+  goldFg: "#0b1220",
+  warn: "#f5c518",
+  alert: "#fb7185",
+  alertFg: "#12040a",
+};
 
 function relativeLuminance(hex: string): number {
   const v = hex.replace("#", "");
@@ -45,45 +81,43 @@ function contrastRatio(a: string, b: string): number {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
-/** Normal-body text pairings that must clear 4.5:1. */
-const NORMAL_TEXT: readonly { readonly name: string; readonly fg: string; readonly bg: string }[] = [
-  // Light "concourse" fan surfaces (white / near-white background).
-  { name: "ink on white", fg: C.ink, bg: C.white },
-  { name: "zinc-700 on white", fg: C.zinc700, bg: C.white },
-  { name: "zinc-600 on white", fg: C.zinc600, bg: C.white },
-  { name: "zinc-500 on white (small labels)", fg: C.zinc500, bg: C.white },
-  { name: "pitch on white (links)", fg: C.pitch, bg: C.white },
-  { name: "amber-700 on white (demo labels)", fg: C.amber700, bg: C.white },
-  { name: "red-700 on white (fan errors)", fg: C.red700, bg: C.white },
-  { name: "white on pitch (buttons)", fg: C.white, bg: C.pitch },
-  { name: "white on ink (buttons)", fg: C.white, bg: C.ink },
-  // Dark "control room" ops/volunteer surfaces.
-  { name: "cloud on surface", fg: C.cloud, bg: C.surface },
-  { name: "cloud-muted on surface", fg: C.cloudMuted, bg: C.surface },
-  { name: "cloud-muted on surface-raised", fg: C.cloudMuted, bg: C.surfaceRaised },
-  { name: "cloud-muted on ink-soft", fg: C.cloudMuted, bg: C.inkSoft },
-  { name: "live on surface", fg: C.live, bg: C.surface },
-  { name: "gold on surface", fg: C.gold, bg: C.surface },
-  { name: "alert on surface (ops errors)", fg: C.alert, bg: C.surface },
-  { name: "alert on ink-soft", fg: C.alert, bg: C.inkSoft },
-  // Bright button fills carry dark ink text.
-  { name: "ink on live", fg: C.ink, bg: C.live },
-  { name: "ink on gold", fg: C.ink, bg: C.gold },
-];
+/** The text/background pairings the chrome actually renders. */
+function pairs(t: Theme): readonly { readonly name: string; readonly fg: string; readonly bg: string }[] {
+  return [
+    { name: "fg on surface", fg: t.fg, bg: t.surface },
+    { name: "fg on bg", fg: t.fg, bg: t.bg },
+    { name: "fg on surface-2", fg: t.fg, bg: t.surface2 },
+    { name: "fg-muted on surface", fg: t.fgMuted, bg: t.surface },
+    { name: "fg-muted on bg", fg: t.fgMuted, bg: t.bg },
+    { name: "fg-muted on surface-2", fg: t.fgMuted, bg: t.surface2 },
+    { name: "fg-subtle on surface", fg: t.fgSubtle, bg: t.surface },
+    { name: "fg-subtle on bg", fg: t.fgSubtle, bg: t.bg },
+    { name: "accent on surface", fg: t.accent, bg: t.surface },
+    { name: "accent on bg", fg: t.accent, bg: t.bg },
+    { name: "accent-fg on accent (fill)", fg: t.accentFg, bg: t.accent },
+    { name: "pitch on surface", fg: t.pitch, bg: t.surface },
+    { name: "brand-fg on brand (fill)", fg: t.brandFg, bg: t.brand },
+    { name: "gold-fg on gold (fill)", fg: t.goldFg, bg: t.gold },
+    { name: "warn on surface", fg: t.warn, bg: t.surface },
+    { name: "warn on bg", fg: t.warn, bg: t.bg },
+    { name: "alert on surface", fg: t.alert, bg: t.surface },
+    { name: "alert on bg", fg: t.alert, bg: t.bg },
+    { name: "alert-fg on alert (fill)", fg: t.alertFg, bg: t.alert },
+    { name: "bg on fg (inverted button)", fg: t.bg, bg: t.fg },
+  ];
+}
 
-describe("palette contrast (WCAG 2.2 AA)", () => {
-  it.each(NORMAL_TEXT)("$name meets 4.5:1", ({ fg, bg }) => {
+describe.each([
+  ["light", LIGHT],
+  ["dark", DARK],
+])("palette contrast — %s theme (WCAG 2.2 AA)", (_label, theme) => {
+  it.each(pairs(theme))("$name meets 4.5:1", ({ fg, bg }) => {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
+});
 
-  it("flags the pairs that must NOT be used as body text (guards against misuse)", () => {
-    // These abstract combinations fail AA and are therefore never used as text
-    // in the UI (gold/alert appear only on dark surfaces; see NORMAL_TEXT).
-    expect(contrastRatio(C.gold, C.white)).toBeLessThan(4.5);
-    expect(contrastRatio(C.alert, C.white)).toBeLessThan(4.5);
-  });
-
-  it("computes a known reference ratio correctly (black on white ≈ 21)", () => {
+describe("contrast helper sanity", () => {
+  it("computes black on white ≈ 21", () => {
     expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 0);
   });
 });

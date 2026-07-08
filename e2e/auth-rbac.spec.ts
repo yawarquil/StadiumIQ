@@ -30,8 +30,8 @@ test.describe("auth & RBAC", () => {
     page,
   }) => {
     await page.goto("/login");
+    // The demo card is one-click: it fills the form and signs in.
     await page.getByRole("button", { name: /Ops lead/ }).click();
-    await page.getByRole("button", { name: "Sign in" }).click();
 
     await expect(page).toHaveURL(/\/ops$/);
     await expect(page.getByRole("heading", { name: "Ops Command Center" })).toBeVisible();
@@ -110,8 +110,8 @@ test.describe("auth & RBAC", () => {
 
   test("volunteer signs in and sees their Gate C hub", async ({ page }) => {
     await page.goto("/login");
+    // The demo card is one-click: it fills the form and signs in.
     await page.getByRole("button", { name: /Gate C coordinator/ }).click();
-    await page.getByRole("button", { name: "Sign in" }).click();
 
     await expect(page).toHaveURL(/\/volunteer$/);
     await expect(page.getByRole("heading", { name: "Volunteer Hub" })).toBeVisible();

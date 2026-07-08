@@ -48,7 +48,7 @@ export function IncidentsPanel() {
               {formatMessage(dict.ops.incidentSubmitted, { id: lastTriaged.id })}
             </p>
             {lastTriaged.triage.duplicateOf !== null && (
-              <p className="flex items-center gap-2 text-sm text-gold">
+              <p className="flex items-center gap-2 text-sm text-warn">
                 <CopyCheck size={15} aria-hidden="true" />
                 {formatMessage(dict.ops.possibleDuplicate, {
                   id: lastTriaged.triage.duplicateOf,
@@ -125,7 +125,7 @@ function IncidentCard({ incident }: { readonly incident: StoredIncident }) {
         </div>
       </div>
       {incident.triage.duplicateOf !== null && (
-        <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-gold">
+        <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-warn">
           <CopyCheck size={13} aria-hidden="true" />
           {formatMessage(dict.ops.possibleDuplicate, { id: incident.triage.duplicateOf })}
         </p>

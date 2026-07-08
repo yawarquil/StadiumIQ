@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { WifiOff, X } from "lucide-react";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { FanAnnouncements } from "@/components/FanAnnouncements";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 
@@ -32,10 +33,10 @@ export function FanShell({
   ];
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#f7f8fa] text-ink">
-      <header className="border-b border-zinc-200 bg-white">
+    <div className="flex min-h-dvh flex-col bg-bg text-fg">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/80 backdrop-blur supports-[backdrop-filter]:bg-surface/70">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2.5 sm:px-6">
-          <Link href="/" className="text-lg font-black tracking-tight text-ink">
+          <Link href="/" className="text-lg font-black tracking-tight text-fg">
             {dict.common.appName}
           </Link>
           <nav aria-label={dict.a11y.mainNavigation} className="flex flex-wrap items-center gap-1">
@@ -47,7 +48,7 @@ export function FanShell({
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors ${
-                    active ? "bg-pitch/10 text-pitch" : "text-zinc-700 hover:text-ink"
+                    active ? "bg-pitch/10 text-pitch" : "text-fg-muted hover:text-fg"
                   }`}
                 >
                   {link.label}
@@ -55,7 +56,10 @@ export function FanShell({
               );
             })}
           </nav>
-          <LocaleSwitcher />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LocaleSwitcher />
+          </div>
         </div>
       </header>
 
@@ -66,8 +70,8 @@ export function FanShell({
         {children}
       </main>
 
-      <footer className="border-t border-zinc-200 bg-white">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-zinc-600 sm:px-6">
+      <footer className="border-t border-line bg-surface">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-fg-muted sm:px-6">
           <span>{dict.common.simulatedBadge}</span>
           <span className="max-w-xl">{dict.landing.disclaimer}</span>
         </div>

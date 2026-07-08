@@ -5,6 +5,7 @@ import { type Dictionary } from "./en";
 export const pt: Dictionary = {
   common: {
     appName: "StadiumIQ",
+    toggleTheme: "Alternar tema claro / escuro",
     simulatedBadge: "Telemetria simulada · seed 2026",
     loading: "Carregando…",
     retry: "Tentar novamente",

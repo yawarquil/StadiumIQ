@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createContext, useContext, type ReactNode } from "react";
 import { LiveAnnouncer } from "@/components/LiveAnnouncer";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 
 /** The volunteer's assigned post, provided by the layout from the session. */
@@ -30,8 +31,8 @@ export function VolunteerChrome({
 
   return (
     <PostContext.Provider value={post}>
-      <div className="theme-ops flex min-h-dvh flex-col bg-ink font-sans text-cloud">
-        <header className="border-b border-edge bg-surface/80">
+      <div className="flex min-h-dvh flex-col bg-bg font-sans text-fg">
+        <header className="sticky top-0 z-30 border-b border-edge bg-surface/80 backdrop-blur supports-[backdrop-filter]:bg-surface/70">
           <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2.5">
               <Link href="/" className="text-lg font-black tracking-tight text-cloud">
@@ -42,6 +43,7 @@ export function VolunteerChrome({
               </span>
             </div>
             <div className="flex items-center gap-4">
+              <ThemeToggle />
               <LocaleSwitcher />
               {userName !== null && (
                 <span className="flex items-center gap-2">

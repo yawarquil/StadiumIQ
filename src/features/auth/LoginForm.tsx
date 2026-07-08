@@ -7,6 +7,7 @@ import { KeyRound, LogIn } from "lucide-react";
 import { postJson } from "@/lib/api/client";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const DEMO_ACCOUNTS = [
   { email: "ops@stadiumiq.demo", password: "WorldCup2026!", labelKey: "staffDemo" as const },
@@ -30,13 +31,15 @@ export function LoginForm({ from }: { readonly from: string | null }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const submit = async (): Promise<void> => {
+  // Accepts explicit credentials so a demo card can fill AND submit in one
+  // click (state updates are async, so we pass the values directly).
+  const submit = async (creds?: { email: string; password: string }): Promise<void> => {
     if (busy) return;
     setBusy(true);
     setError(null);
     const outcome = await postJson<{ role: "staff" | "volunteer" }>("/api/auth/login", {
-      email,
-      password,
+      email: creds?.email ?? email,
+      password: creds?.password ?? password,
     });
     setBusy(false);
     if (!outcome.ok) {
@@ -56,15 +59,18 @@ export function LoginForm({ from }: { readonly from: string | null }) {
       className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-6 py-16"
     >
       <div className="flex items-center justify-between">
-        <Link href="/" className="text-lg font-black tracking-tight text-ink">
+        <Link href="/" className="text-lg font-black tracking-tight text-fg">
           {dict.common.appName}
         </Link>
-        <LocaleSwitcher />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <LocaleSwitcher />
+        </div>
       </div>
 
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-black tracking-tight text-ink">{dict.auth.loginTitle}</h1>
-        <p className="text-sm text-zinc-700">{dict.auth.loginSubtitle}</p>
+        <h1 className="text-2xl font-black tracking-tight text-fg">{dict.auth.loginTitle}</h1>
+        <p className="text-sm text-fg-muted">{dict.auth.loginSubtitle}</p>
       </header>
 
       <form
@@ -75,7 +81,7 @@ export function LoginForm({ from }: { readonly from: string | null }) {
         className="flex flex-col gap-4"
       >
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="login-email" className="text-sm font-semibold text-ink">
+          <label htmlFor="login-email" className="text-sm font-semibold text-fg">
             {dict.auth.email}
           </label>
           <input
@@ -89,11 +95,11 @@ export function LoginForm({ from }: { readonly from: string | null }) {
             }}
             aria-invalid={error !== null}
             aria-describedby={error !== null ? "login-error" : undefined}
-            className="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-sm text-ink"
+            className="min-h-11 rounded-lg border border-line bg-surface px-3 text-sm text-fg"
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="login-password" className="text-sm font-semibold text-ink">
+          <label htmlFor="login-password" className="text-sm font-semibold text-fg">
             {dict.auth.password}
           </label>
           <input
@@ -107,18 +113,18 @@ export function LoginForm({ from }: { readonly from: string | null }) {
             }}
             aria-invalid={error !== null}
             aria-describedby={error !== null ? "login-error" : undefined}
-            className="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-sm text-ink"
+            className="min-h-11 rounded-lg border border-line bg-surface px-3 text-sm text-fg"
           />
         </div>
         {error !== null && (
-          <p id="login-error" role="alert" className="text-sm font-medium text-red-700">
+          <p id="login-error" role="alert" className="text-sm font-medium text-alert">
             {error}
           </p>
         )}
         <button
           type="submit"
           disabled={busy}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-ink px-5 text-sm font-bold text-white transition-opacity disabled:opacity-50"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-fg px-5 text-sm font-bold text-bg transition-opacity disabled:opacity-50"
         >
           <LogIn size={16} aria-hidden="true" />
           {busy ? dict.auth.signingIn : dict.auth.signIn}
@@ -126,7 +132,7 @@ export function LoginForm({ from }: { readonly from: string | null }) {
       </form>
 
       <section aria-label={dict.auth.demoCredentials} className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold text-zinc-700">{dict.auth.demoCredentials}</h2>
+        <h2 className="text-sm font-semibold text-fg-muted">{dict.auth.demoCredentials}</h2>
         {DEMO_ACCOUNTS.map((account) => (
           <button
             key={account.email}
@@ -134,19 +140,20 @@ export function LoginForm({ from }: { readonly from: string | null }) {
             onClick={() => {
               setEmail(account.email);
               setPassword(account.password);
+              void submit(account); // one-click: fill + sign in
             }}
-            className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-start text-sm shadow-sm transition-colors hover:border-pitch"
+            className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-2 text-start text-sm shadow-sm transition-colors hover:border-pitch"
           >
-            <span className="flex items-center gap-2 font-medium text-ink">
+            <span className="flex items-center gap-2 font-medium text-fg">
               <KeyRound size={14} aria-hidden="true" className="text-pitch" />
               {dict.auth[account.labelKey]}
             </span>
-            <span className="font-mono text-xs text-zinc-600">
+            <span className="font-mono text-xs text-fg-muted">
               {account.email} · {account.password}
             </span>
           </button>
         ))}
-        <p className="text-xs text-zinc-600">{dict.common.simulatedBadge}</p>
+        <p className="text-xs text-fg-muted">{dict.common.simulatedBadge}</p>
       </section>
     </main>
   );

@@ -54,9 +54,9 @@ export function DemoBar() {
         <button
           type="button"
           onClick={stop}
-          className="flex min-h-11 items-center gap-2 rounded-full bg-gold px-4 text-sm font-bold text-ink shadow-lg"
+          className="flex min-h-11 items-center gap-2 rounded-full bg-gold px-4 text-sm font-bold text-gold-fg shadow-lg"
         >
-          <span aria-hidden="true" className="live-dot inline-block h-2 w-2 rounded-full bg-ink" />
+          <span aria-hidden="true" className="live-dot inline-block h-2 w-2 rounded-full bg-gold-fg" />
           <CircleStop size={16} aria-hidden="true" />
           {dict.common.stopDemo}
         </button>
@@ -64,7 +64,7 @@ export function DemoBar() {
         <button
           type="button"
           onClick={start}
-          className="flex min-h-11 items-center gap-2 rounded-full bg-pitch px-4 text-sm font-bold text-white shadow-lg"
+          className="flex min-h-11 items-center gap-2 rounded-full bg-brand px-4 text-sm font-bold text-white shadow-lg"
         >
           <CirclePlay size={16} aria-hidden="true" />
           {dict.common.playDemo}

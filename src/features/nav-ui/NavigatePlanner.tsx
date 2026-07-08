@@ -32,12 +32,12 @@ export function NavigatePlanner() {
     <div className="mx-auto grid w-full max-w-5xl gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
       <div className="flex flex-col gap-5">
         <header className="flex flex-col gap-1">
-          <h1 className="text-3xl font-black tracking-tight text-ink">{dict.navigate.title}</h1>
-          <p className="text-base text-zinc-700">{dict.navigate.subtitle}</p>
+          <h1 className="text-3xl font-black tracking-tight text-fg">{dict.navigate.title}</h1>
+          <p className="text-base text-fg-muted">{dict.navigate.subtitle}</p>
         </header>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="nav-from" className="text-sm font-semibold text-ink">
+          <label htmlFor="nav-from" className="text-sm font-semibold text-fg">
             {dict.navigate.yourZone}
           </label>
           <select
@@ -46,7 +46,7 @@ export function NavigatePlanner() {
             onChange={(event) => {
               setFromId(event.target.value);
             }}
-            className="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-sm text-ink"
+            className="min-h-11 rounded-lg border border-line bg-surface px-3 text-sm text-fg"
           >
             <optgroup label={dict.ops.zoneColumn}>
               {GATE_IDS.map((gateId) => (
@@ -74,28 +74,28 @@ export function NavigatePlanner() {
               toggleAccessible();
             }}
             className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${
-              accessible ? "bg-pitch" : "bg-zinc-300"
+              accessible ? "bg-brand" : "bg-line"
             }`}
           >
             <span className="sr-only">{dict.navigate.accessibleToggle}</span>
             <span
               aria-hidden="true"
-              className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+              className={`absolute top-0.5 h-5 w-5 rounded-full bg-surface shadow transition-all ${
                 accessible ? "start-[1.375rem]" : "start-0.5"
               }`}
             />
           </button>
           <div>
-            <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-fg">
               <Accessibility size={15} aria-hidden="true" className="text-pitch" />
               {dict.navigate.accessibleToggle}
             </p>
-            <p className="text-xs text-zinc-600">{dict.navigate.accessibleHint}</p>
+            <p className="text-xs text-fg-muted">{dict.navigate.accessibleHint}</p>
           </div>
         </div>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-semibold text-ink">
+          <legend className="mb-1 text-sm font-semibold text-fg">
             {dict.navigate.destination}
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -110,7 +110,7 @@ export function NavigatePlanner() {
                 className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors ${
                   target?.kind === "poi" && target.poiKind === poi.poiKind
                     ? "border-pitch bg-pitch/10 text-pitch"
-                    : "border-zinc-300 bg-white text-zinc-700 hover:border-pitch hover:text-pitch"
+                    : "border-line bg-surface text-fg-muted hover:border-pitch hover:text-pitch"
                 }`}
               >
                 {poi.label}
@@ -119,7 +119,7 @@ export function NavigatePlanner() {
           </div>
           <div className="mt-1 flex items-end gap-2">
             <div className="flex flex-1 flex-col gap-1.5">
-              <label htmlFor="nav-seat" className="text-sm font-medium text-ink">
+              <label htmlFor="nav-seat" className="text-sm font-medium text-fg">
                 {dict.navigate.findMySeat}
               </label>
               <select
@@ -130,7 +130,7 @@ export function NavigatePlanner() {
                     setTarget({ kind: "section", sectionId: event.target.value });
                   }
                 }}
-                className="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-sm text-ink"
+                className="min-h-11 rounded-lg border border-line bg-surface px-3 text-sm text-fg"
               >
                 <option value="">{dict.navigate.seatSection}</option>
                 {SEAT_SECTIONS.map((section) => (
@@ -144,7 +144,7 @@ export function NavigatePlanner() {
         </fieldset>
 
         {target && !route && (
-          <p role="status" className="text-sm font-medium text-red-700">
+          <p role="status" className="text-sm font-medium text-alert">
             {dict.navigate.noRoute}
           </p>
         )}

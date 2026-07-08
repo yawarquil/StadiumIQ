@@ -60,7 +60,7 @@ export function CommentaryFeed({
 
   if (commentaryEvents.length === 0) {
     return (
-      <p className="rounded-lg border border-zinc-200 bg-white px-4 py-6 text-center text-sm text-zinc-600">
+      <p className="rounded-lg border border-line bg-surface px-4 py-6 text-center text-sm text-fg-muted">
         {dict.match.noEventsYet}
       </p>
     );
@@ -77,13 +77,13 @@ export function CommentaryFeed({
           return (
             <li
               key={`${event.type}-${event.matchClock}-${String(index)}`}
-              className="flex items-start gap-3 rounded-lg border border-zinc-200 bg-white px-4 py-2.5"
+              className="flex items-start gap-3 rounded-lg border border-line bg-surface px-4 py-2.5"
             >
               <span className="mt-0.5 flex w-9 shrink-0 items-center gap-1 font-mono text-xs font-bold text-pitch">
                 {event.matchClock}
               </span>
-              <Icon size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-zinc-500" />
-              <span className="text-sm text-ink">{lineFor(event)}</span>
+              <Icon size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-fg-subtle" />
+              <span className="text-sm text-fg">{lineFor(event)}</span>
             </li>
           );
         })}

@@ -136,7 +136,7 @@ export function IncidentForm({
       <button
         type="submit"
         disabled={busy || description.trim().length < 5}
-        className="min-h-11 w-fit rounded-lg bg-live px-5 text-sm font-bold text-ink transition-opacity disabled:opacity-40"
+        className="min-h-11 w-fit rounded-lg bg-live px-5 text-sm font-bold text-accent-fg transition-opacity disabled:opacity-40"
       >
         {busy ? dict.common.loading : dict.ops.submitIncident}
       </button>

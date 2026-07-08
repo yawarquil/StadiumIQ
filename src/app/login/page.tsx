@@ -19,7 +19,7 @@ export default async function LoginPage({
       : null;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#f7f8fa]">
+    <div className="flex min-h-dvh flex-col bg-bg">
       <LoginForm from={from} />
     </div>
   );

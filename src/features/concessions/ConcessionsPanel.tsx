@@ -32,12 +32,12 @@ export function ConcessionsPanel() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-black tracking-tight text-ink">{dict.food.title}</h1>
-        <p className="text-base text-zinc-700">{dict.food.subtitle}</p>
+        <h1 className="text-3xl font-black tracking-tight text-fg">{dict.food.title}</h1>
+        <p className="text-base text-fg-muted">{dict.food.subtitle}</p>
       </header>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="stand-select" className="text-sm font-semibold text-ink">
+        <label htmlFor="stand-select" className="text-sm font-semibold text-fg">
           {dict.food.browseByStand}
         </label>
         <select
@@ -46,7 +46,7 @@ export function ConcessionsPanel() {
           onChange={(event) => {
             selectStand(event.target.value);
           }}
-          className="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-sm text-ink"
+          className="min-h-11 rounded-lg border border-line bg-surface px-3 text-sm text-fg"
         >
           {CONCESSIONS.map((candidate) => (
             <option key={candidate.id} value={candidate.id}>
@@ -59,7 +59,7 @@ export function ConcessionsPanel() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
         <section aria-labelledby="menu-heading" className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 id="menu-heading" className="text-lg font-bold text-ink">
+            <h2 id="menu-heading" className="text-lg font-bold text-fg">
               {dict.food.menuHeading}
             </h2>
             {pickupMinutes !== null && (
@@ -87,15 +87,15 @@ export function ConcessionsPanel() {
         </section>
 
         <aside aria-labelledby="cart-heading" className="flex flex-col gap-3">
-          <h2 id="cart-heading" className="text-lg font-bold text-ink">
+          <h2 id="cart-heading" className="text-lg font-bold text-fg">
             {dict.food.cart}
           </h2>
           {lines.length === 0 ? (
-            <p className="rounded-lg border border-zinc-200 bg-white px-4 py-6 text-center text-sm text-zinc-600">
+            <p className="rounded-lg border border-line bg-surface px-4 py-6 text-center text-sm text-fg-muted">
               {dict.food.cartEmpty}
             </p>
           ) : (
-            <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-white p-4">
+            <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
               <ul className="flex flex-col gap-1.5 text-sm">
                 {lines.map((line) => (
                   <li key={line.item.id} className="flex justify-between gap-2">
@@ -108,19 +108,19 @@ export function ConcessionsPanel() {
                   </li>
                 ))}
               </ul>
-              <div className="flex justify-between border-t border-zinc-200 pt-2 font-semibold">
+              <div className="flex justify-between border-t border-line pt-2 font-semibold">
                 <span>{dict.food.total}</span>
                 <span className="font-mono tabular-nums">${total}</span>
               </div>
               <button
                 type="button"
                 onClick={placeOrder}
-                className="mt-1 flex min-h-11 items-center justify-center gap-2 rounded-lg bg-pitch px-4 text-sm font-bold text-white"
+                className="mt-1 flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-bold text-white"
               >
                 <ShoppingBag size={16} aria-hidden="true" />
                 {dict.food.placeOrder}
               </button>
-              <p className="text-center text-xs font-medium text-amber-700">
+              <p className="text-center text-xs font-medium text-warn">
                 {dict.food.demoOrderLabel}
               </p>
             </div>

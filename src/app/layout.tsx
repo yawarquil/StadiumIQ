@@ -35,7 +35,20 @@ export const metadata: Metadata = {
 /** Root layout mounting fonts and the app providers. */
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={`${archivo.variable} ${notoSansArabic.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${archivo.variable} ${notoSansArabic.variable} h-full antialiased`}
+    >
+      <head>
+        {/* Applies the saved/OS theme before first paint (no flash). A tiny
+            same-origin external file — no inline script (keeps the
+            zero-dangerouslySetInnerHTML + CSP guarantees) and no next/script
+            runtime (keeps it out of the first-load JS budget). It is
+            intentionally synchronous so it runs before the body paints. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts -- must block first paint to prevent a theme flash; 0.6 KB, same-origin, not render-critical app JS */}
+        <script src="/theme-init.js" />
+      </head>
       <body className="flex min-h-full flex-col">
         <AppProviders>{children}</AppProviders>
       </body>

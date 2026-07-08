@@ -74,7 +74,7 @@ export function AskOpsPanel() {
           type="submit"
           aria-label={dict.common.send}
           disabled={question.trim().length < 3 || busy}
-          className="flex h-11 w-11 items-center justify-center rounded-lg bg-live text-ink transition-opacity disabled:opacity-40"
+          className="flex h-11 w-11 items-center justify-center rounded-lg bg-live text-accent-fg transition-opacity disabled:opacity-40"
         >
           <Send size={17} aria-hidden="true" className="rtl:-scale-x-100" />
         </button>

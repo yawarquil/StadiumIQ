@@ -6,8 +6,8 @@
 
 [![CI](https://github.com/yawarquil/StadiumIQ/actions/workflows/ci.yml/badge.svg)](https://github.com/yawarquil/StadiumIQ/actions/workflows/ci.yml)
 ![coverage](https://img.shields.io/badge/coverage-98%25%20stmts-brightgreen)
-![unit tests](https://img.shields.io/badge/unit%20tests-363%20passing-brightgreen)
-![e2e](https://img.shields.io/badge/e2e-60%20passing%20(prod%20build)-brightgreen)
+![unit tests](https://img.shields.io/badge/unit%20tests-383%20passing-brightgreen)
+![e2e](https://img.shields.io/badge/e2e-62%20passing%20(prod%20build)-brightgreen)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-100%20perf%20·%20100%20a11y-brightgreen)
 ![WCAG](https://img.shields.io/badge/WCAG-2.2%20AA-blue)
 ![license](https://img.shields.io/badge/license-MIT-blue)
@@ -20,6 +20,7 @@
 
 - **Live URL:** _add after deploying_ — the app is deploy-ready (one Next.js app, no external services). [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fyawarquil%2FStadiumIQ&env=GEMINI_API_KEY,AUTH_SECRET&envDescription=Both%20optional%3A%20GEMINI_API_KEY%20enables%20real%20Gemini%20AI%20(blank%20%3D%20offline%20mock%20mode)%3B%20AUTH_SECRET%20(32%2B%20chars)%20signs%20production%20sessions&envLink=https%3A%2F%2Fgithub.com%2Fyawarquil%2FStadiumIQ%2Fblob%2Fmain%2FSECURITY.md&project-name=stadiumiq&repository-name=StadiumIQ)
 - **Fan surface needs no login.** Open `/` and everything a spectator uses works immediately. Staff/volunteer surfaces use the one-click demo logins below.
+- **Light & dark theme** — a "broadcast night" dark theme (defaults to your OS preference) with a one-click toggle in every header; both themes are WCAG-AA contrast-checked in CI.
 
 ---
 
@@ -27,7 +28,7 @@
 
 ```bash
 npm install
-npm run verify   # lint → typecheck → 363 tests + coverage gates → prod build → client-secret scan
+npm run verify   # lint → typecheck → 383 tests + coverage gates → prod build → client-secret scan
 npm run dev      # → http://localhost:3000
 ```
 
@@ -60,10 +61,10 @@ Each criterion below links to living evidence in the repo. Self-audit scorecard 
 
 | Criterion | How it's enforced | Evidence → file paths |
 | --- | --- | --- |
-| **Code Quality** | `tsc` strict + `noUncheckedIndexedAccess`; ESLint `strict-type-checked` at `--max-warnings 0`; zero `any`; `process.env` walled into one module | `tsconfig.json`, `eslint.config.mjs`, framework-free core in `src/lib/`, one-line JSDoc on every export, 9 ADRs in `docs/adr/` |
+| **Code Quality** | `tsc` strict + `noUncheckedIndexedAccess`; ESLint `strict-type-checked` at `--max-warnings 0`; zero `any`; `process.env` walled into one module | `tsconfig.json`, `eslint.config.mjs`, framework-free core in `src/lib/`, one-line JSDoc on every export, 10 ADRs in `docs/adr/` |
 | **Security** | RBAC in edge proxy **and** every route from one truth table; zod `strictObject` bodies; two-dimension login throttle; layered prompt-injection defense; client-bundle secret scan | [SECURITY.md](./SECURITY.md), `src/lib/auth/`, `src/proxy.ts`, `src/lib/ai/guards.ts`, `scripts/check-no-secrets.mjs`, `e2e/auth-rbac.spec.ts` |
 | **Efficiency** | First-load JS budget gated in CI on **all 11 routes** (≤250 KB, measured 239–248 KB); Lighthouse desktop **100** Perf | [PERFORMANCE.md](./PERFORMANCE.md), `e2e/perf-measure.spec.ts`, one shared SSE connection, per-zone memoized selectors, lazy demo engine, zod-free type split |
-| **Testing** | Coverage gates fail CI (80% global; 95% lines on simulation/nav/guards); **363 unit/component + 60 e2e** against the prod build | [TESTING.md](./TESTING.md), `vitest.config.ts`, `e2e/` (incl. axe on every route) |
+| **Testing** | Coverage gates fail CI (80% global; 95% lines on simulation/nav/guards); **383 unit/component + 62 e2e** against the prod build | [TESTING.md](./TESTING.md), `vitest.config.ts`, `e2e/` (incl. axe on every route) |
 | **Accessibility** | `@axe-core/playwright` on **every route** + keyboard/RTL/reduced-motion/reflow checks fail CI; Lighthouse A11y **100** | [ACCESSIBILITY.md](./ACCESSIBILITY.md) (full WCAG 2.2 AA table), `e2e/a11y.spec.ts`, `src/lib/theme-contrast.test.ts` |
 | **Problem Statement Alignment** | The brief mapping below + the unattended `/?demo=finale` tour that fires the full operational story | `/?demo=finale`, `docs/DEMO_SCRIPT.md`, the mapping table below |
 
@@ -92,7 +93,7 @@ GenAI is **load-bearing across all four tracks** — concierge, triage, copilot,
 | --- | --- |
 | ![PA studio generating six languages with a tone check](docs/screenshots/04-pa-studio.png) | ![Step-free route with turn-by-turn directions](docs/screenshots/05-navigate.png) |
 
-Landing page with all three role surfaces: [`docs/screenshots/01-landing.png`](docs/screenshots/01-landing.png) · Match center with AI commentary: [`docs/screenshots/06-match.png`](docs/screenshots/06-match.png).
+Dark "broadcast night" landing with all three role surfaces: [`docs/screenshots/01-landing.png`](docs/screenshots/01-landing.png) · the same landing in **light theme**: [`docs/screenshots/08-landing-light.png`](docs/screenshots/08-landing-light.png) · Match center with AI commentary: [`docs/screenshots/06-match.png`](docs/screenshots/06-match.png).
 
 ---
 
@@ -117,7 +118,7 @@ flowchart LR
   subgraph Providers["LLM provider layer · src/lib/ai"]
     IFACE["LLMProvider\nchat · generateStructured · stream"]
     MOCK["MockProvider\ndeterministic · network-free\n(default, all tests)"]
-    GEM["GeminiProvider\nserver-only · flash model"]
+    GEM["GeminiProvider\nserver-only · flash-lite"]
     GUARD["guards · LRU cache ·\nrate limits · tool allowlist"]
   end
 
@@ -137,7 +138,7 @@ flowchart LR
   AUTH --- OPS & VOL
 ```
 
-Strict, acyclic layering — **app → features → components → lib** (no feature imports a sibling feature). Deeper detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the 9 ADRs in [docs/adr/](docs/adr/).
+Strict, acyclic layering — **app → features → components → lib** (no feature imports a sibling feature). Deeper detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the 10 ADRs in [docs/adr/](docs/adr/).
 
 ## Scripts
 

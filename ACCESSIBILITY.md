@@ -21,7 +21,7 @@ StadiumIQ substantially conforms to WCAG 2.2 AA. Automated auditing (axe-core, z
 | 1.3.5 | AA | Identify Input Purpose | Supports | Login inputs use `autocomplete="username"` / `current-password` |
 | 1.4.1 | A | Use of Color | Supports | Heat buckets pair color **+ pattern + numeric %**; status never color-only (`src/lib/heatScale.ts`) |
 | 1.4.2 | A | Audio Control | N/A | No auto-playing audio |
-| 1.4.3 | AA | Contrast (Minimum) | Supports (tested) | Every rendered pair ≥4.5:1 — axe on every route + `src/lib/theme-contrast.test.ts` palette audit |
+| 1.4.3 | AA | Contrast (Minimum) | Supports (tested) | Every rendered pair ≥4.5:1 in **both light and dark themes** — axe on every route in both themes + `src/lib/theme-contrast.test.ts` palette audit (light + dark) |
 | 1.4.4 | AA | Resize Text | Supports (tested) | Reflows to 320px with no horizontal scroll (`e2e/a11y.spec.ts` reflow) |
 | 1.4.5 | AA | Images of Text | Supports | Zero images of text — all real text or hand-drawn SVG |
 | 1.4.10 | AA | Reflow | Supports (tested) | 320px width, no 2D scroll; nav wraps, scroll regions keyboard-focusable (`e2e/a11y.spec.ts`) |

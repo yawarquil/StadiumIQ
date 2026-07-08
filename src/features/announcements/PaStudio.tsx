@@ -52,7 +52,7 @@ export function PaStudio() {
           void generate();
         }}
         disabled={draft.trim().length < 5 || phase === "generating"}
-        className="flex min-h-11 w-fit items-center gap-2 rounded-lg bg-live px-5 text-sm font-bold text-ink transition-opacity disabled:opacity-40"
+        className="flex min-h-11 w-fit items-center gap-2 rounded-lg bg-live px-5 text-sm font-bold text-accent-fg transition-opacity disabled:opacity-40"
       >
         <Languages size={16} aria-hidden="true" />
         {phase === "generating" ? dict.common.loading : dict.ops.generateTranslations}
@@ -123,7 +123,7 @@ export function PaStudio() {
                 void broadcast();
               }}
               disabled={phase === "broadcasting"}
-              className="flex min-h-11 w-fit items-center gap-2 rounded-lg bg-gold px-5 text-sm font-bold text-ink transition-opacity disabled:opacity-40"
+              className="flex min-h-11 w-fit items-center gap-2 rounded-lg bg-gold px-5 text-sm font-bold text-gold-fg transition-opacity disabled:opacity-40"
             >
               <Megaphone size={16} aria-hidden="true" />
               {phase === "broadcasting" ? dict.common.loading : dict.ops.broadcast}

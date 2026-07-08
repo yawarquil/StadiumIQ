@@ -21,7 +21,7 @@ import {
  */
 
 /** Latest flash-class model; one constant so upgrades are a one-line diff. */
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODEL = "gemini-2.5-flash-lite";
 
 let client: GoogleGenAI | null = null;
 

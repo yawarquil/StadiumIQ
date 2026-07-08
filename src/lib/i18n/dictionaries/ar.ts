@@ -5,6 +5,7 @@ import { type Dictionary } from "./en";
 export const ar: Dictionary = {
   common: {
     appName: "StadiumIQ",
+    toggleTheme: "تبديل السمة الفاتحة / الداكنة",
     simulatedBadge: "بيانات محاكاة · seed 2026",
     loading: "جارٍ التحميل…",
     retry: "إعادة المحاولة",

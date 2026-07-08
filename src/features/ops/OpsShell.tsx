@@ -5,10 +5,11 @@ import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
 import { LiveAnnouncer } from "@/components/LiveAnnouncer";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { useTelemetryStore } from "@/components/telemetry/store";
 
-/** Dark control-room chrome shared by every /ops page. */
+/** Control-room chrome shared by every /ops page (themes light/dark). */
 export function OpsShell({
   userName,
   children,
@@ -19,8 +20,8 @@ export function OpsShell({
   const { dict } = useI18n();
 
   return (
-    <div className="theme-ops flex min-h-dvh flex-col bg-ink font-sans text-cloud">
-      <header className="border-b border-edge bg-surface/80">
+    <div className="flex min-h-dvh flex-col bg-bg font-sans text-fg">
+      <header className="sticky top-0 z-30 border-b border-edge bg-surface/80 backdrop-blur supports-[backdrop-filter]:bg-surface/70">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
             <Link href="/" className="text-lg font-black tracking-tight text-cloud">
@@ -36,6 +37,7 @@ export function OpsShell({
               {dict.common.simulatedBadge}
             </span>
             <ConnectionBadge />
+            <ThemeToggle />
             <LocaleSwitcher />
             {userName !== null && <SignOutChip userName={userName} />}
           </div>
@@ -126,7 +128,7 @@ function SimStatus() {
   return (
     <p className="flex items-baseline gap-2 text-sm">
       <span className="font-semibold">{periodLabel}</span>
-      <span className="font-mono text-base font-bold tabular-nums text-gold">
+      <span className="font-mono text-base font-bold tabular-nums text-warn">
         {snapshot.clock.display}
       </span>
     </p>
@@ -148,7 +150,7 @@ function ConnectionBadge() {
   }
   if (connection === "polling") {
     return (
-      <span className="inline-flex items-center gap-2 text-xs font-medium text-gold">
+      <span className="inline-flex items-center gap-2 text-xs font-medium text-warn">
         <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-gold" />
         {dict.common.pollingFallback}
       </span>

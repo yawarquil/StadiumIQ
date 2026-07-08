@@ -10,11 +10,11 @@ export default function NotFound() {
   return (
     <main id="main" className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-24">
       <Compass size={40} aria-hidden="true" className="text-pitch" />
-      <h1 className="text-3xl font-black tracking-tight text-ink">{dict.errors.notFoundTitle}</h1>
-      <p className="max-w-md text-center text-base text-zinc-700">{dict.errors.notFoundBody}</p>
+      <h1 className="text-3xl font-black tracking-tight text-fg">{dict.errors.notFoundTitle}</h1>
+      <p className="max-w-md text-center text-base text-fg-muted">{dict.errors.notFoundBody}</p>
       <Link
         href="/"
-        className="mt-2 inline-flex min-h-11 items-center rounded-lg bg-pitch px-5 text-sm font-semibold text-white transition-colors hover:bg-pitch/90"
+        className="mt-2 inline-flex min-h-11 items-center rounded-lg bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand/90"
       >
         {dict.nav.home}
       </Link>

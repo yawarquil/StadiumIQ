@@ -40,7 +40,7 @@ export function FanAnnouncements() {
               <span className="text-xs font-semibold uppercase tracking-wider text-pitch">
                 {dict.announcements.source}
               </span>
-              <p className="text-sm font-medium text-ink">{first.translations[locale]}</p>
+              <p className="text-sm font-medium text-fg">{first.translations[locale]}</p>
             </div>
           </div>
         </section>

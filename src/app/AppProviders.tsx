@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, type ReactNode } from "react";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { useTelemetryStore } from "@/components/telemetry/store";
 import { DemoBar } from "@/features/demo/DemoBar";
 import { SkipLink } from "@/components/SkipLink";
@@ -36,13 +37,15 @@ function TelemetryLink() {
 /** Client-side providers mounted once in the root layout. */
 export function AppProviders({ children }: { readonly children: ReactNode }) {
   return (
-    <LocaleProvider>
-      <SkipLink />
-      <TelemetryLink />
-      {children}
-      <Suspense fallback={null}>
-        <DemoBar />
-      </Suspense>
-    </LocaleProvider>
+    <ThemeProvider>
+      <LocaleProvider>
+        <SkipLink />
+        <TelemetryLink />
+        {children}
+        <Suspense fallback={null}>
+          <DemoBar />
+        </Suspense>
+      </LocaleProvider>
+    </ThemeProvider>
   );
 }

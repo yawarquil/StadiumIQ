@@ -37,17 +37,17 @@ export function MatchPanel() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-black tracking-tight text-ink">{dict.match.title}</h1>
+        <h1 className="text-3xl font-black tracking-tight text-fg">{dict.match.title}</h1>
       </header>
 
       <section
         aria-label={dict.match.scoreboard}
-        className="flex items-center justify-center gap-6 rounded-2xl border border-zinc-200 bg-white px-6 py-6 shadow-sm"
+        className="flex items-center justify-center gap-6 rounded-2xl border border-line bg-surface px-6 py-6 shadow-sm"
       >
         <TeamScore name={dict.match.homeTeam} score={score.blue} accent="#1d4ed8" />
         <div className="flex flex-col items-center">
-          <span className="font-mono text-3xl font-black tabular-nums text-ink">{clock}</span>
-          <span className="text-xs uppercase tracking-wider text-zinc-500">
+          <span className="font-mono text-3xl font-black tabular-nums text-fg">{clock}</span>
+          <span className="text-xs uppercase tracking-wider text-fg-subtle">
             {dict.match.matchClock}
           </span>
         </div>
@@ -56,11 +56,11 @@ export function MatchPanel() {
 
       <section aria-labelledby="commentary-heading" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="commentary-heading" className="text-lg font-bold text-ink">
+          <h2 id="commentary-heading" className="text-lg font-bold text-fg">
             {dict.match.commentary}
           </h2>
           <div
-            className="flex gap-1 rounded-lg border border-zinc-200 bg-white p-1"
+            className="flex gap-1 rounded-lg border border-line bg-surface p-1"
             role="group"
             aria-label={dict.match.personaLabel}
           >
@@ -73,7 +73,7 @@ export function MatchPanel() {
                   setPersona(option);
                 }}
                 className={`min-h-11 rounded-md px-3 text-sm font-medium transition-colors ${
-                  persona === option ? "bg-pitch text-white" : "text-zinc-700 hover:text-ink"
+                  persona === option ? "bg-brand text-white" : "text-fg-muted hover:text-fg"
                 }`}
               >
                 {option === "neutral"
@@ -107,8 +107,8 @@ function TeamScore({
         className="h-2 w-10 rounded-full"
         style={{ backgroundColor: accent }}
       />
-      <span className="text-lg font-bold text-ink">{name}</span>
-      <span className="font-mono text-4xl font-black tabular-nums text-ink">{score}</span>
+      <span className="text-lg font-bold text-fg">{name}</span>
+      <span className="font-mono text-4xl font-black tabular-nums text-fg">{score}</span>
     </div>
   );
 }

@@ -44,6 +44,33 @@ test.describe("axe-core WCAG 2.2 AA — every route", () => {
   });
 });
 
+test.describe("axe-core WCAG 2.2 AA — dark theme", () => {
+  // Force the dark ("broadcast night") theme before paint, then re-scan the
+  // signature routes so dark-mode contrast is enforced in CI too.
+  test.use({ colorScheme: "dark" });
+
+  test("no violations in dark theme: / and /assistant", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("stadiumiq.theme.v1", "dark");
+    });
+    for (const route of ["/", "/assistant"] as const) {
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("html.dark")).toHaveCount(1);
+      await expectNoAxeViolations(page, `${route} (dark)`);
+    }
+  });
+
+  test("no violations in dark theme: /ops", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("stadiumiq.theme.v1", "dark");
+    });
+    await loginAs(page, "staff");
+    await page.goto("/ops", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html.dark")).toHaveCount(1);
+    await expectNoAxeViolations(page, "/ops (dark)");
+  });
+});
+
 test.describe("keyboard operability (WCAG 2.1.1, 2.1.2, 2.4.7)", () => {
   test("skip link is the first stop, is visibly focused, and jumps to main", async ({ page }) => {
     await page.goto("/");

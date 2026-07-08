@@ -19,7 +19,7 @@ export default function ErrorBoundary({ reset }: { readonly reset: () => void })
       <button
         type="button"
         onClick={reset}
-        className="mt-2 inline-flex min-h-11 items-center rounded-lg bg-pitch px-5 text-sm font-semibold text-white transition-colors hover:bg-pitch/90"
+        className="mt-2 inline-flex min-h-11 items-center rounded-lg bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand/90"
       >
         {dict.common.retry}
       </button>
