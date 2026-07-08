@@ -1,7 +1,14 @@
 import { z } from "zod";
 import { GATE_IDS, isZoneId } from "@/lib/simulation/stadium";
 import { type TelemetrySnapshot } from "@/lib/telemetry/snapshot";
+import { type StoredIncident } from "@/lib/incidents/store";
 import { err, ok, type Result } from "./provider";
+
+/** Everything a tool may read. Injected by the route — never ambient. */
+export interface AiToolContext {
+  readonly telemetry: TelemetrySnapshot;
+  readonly incidents?: readonly StoredIncident[];
+}
 
 /**
  * The AI function-calling layer.
@@ -15,8 +22,10 @@ import { err, ok, type Result } from "./provider";
 
 const zoneArgs = z.strictObject({ zoneId: z.string() });
 const queueArgs = z.strictObject({ gateId: z.string().optional() });
+const incidentsArgs = z.strictObject({ limit: z.number().int().min(1).max(20).optional() });
 
-function getZoneOccupancy(args: z.infer<typeof zoneArgs>, telemetry: TelemetrySnapshot) {
+function getZoneOccupancy(args: z.infer<typeof zoneArgs>, context: AiToolContext) {
+  const telemetry = context.telemetry;
   if (!isZoneId(args.zoneId)) return err(`invalid-args` as const, `unknown zone ${args.zoneId}`);
   const zone = telemetry.zones.find((candidate) => candidate.id === args.zoneId);
   if (!zone) return err("invalid-args" as const, `zone ${args.zoneId} missing from snapshot`);
@@ -29,7 +38,8 @@ function getZoneOccupancy(args: z.infer<typeof zoneArgs>, telemetry: TelemetrySn
   });
 }
 
-function getQueueStats(args: z.infer<typeof queueArgs>, telemetry: TelemetrySnapshot) {
+function getQueueStats(args: z.infer<typeof queueArgs>, context: AiToolContext) {
+  const telemetry = context.telemetry;
   if (args.gateId !== undefined && !(GATE_IDS as readonly string[]).includes(args.gateId)) {
     return err("invalid-args" as const, `unknown gate ${args.gateId}`);
   }
@@ -45,17 +55,32 @@ function getQueueStats(args: z.infer<typeof queueArgs>, telemetry: TelemetrySnap
   return ok(gates);
 }
 
-function getTrend(args: z.infer<typeof zoneArgs>, telemetry: TelemetrySnapshot) {
+function getTrend(args: z.infer<typeof zoneArgs>, context: AiToolContext) {
+  const telemetry = context.telemetry;
   if (!isZoneId(args.zoneId)) return err("invalid-args" as const, `unknown zone ${args.zoneId}`);
   const zone = telemetry.zones.find((candidate) => candidate.id === args.zoneId);
   if (!zone) return err("invalid-args" as const, `zone ${args.zoneId} missing from snapshot`);
   return ok({ zoneId: zone.id, trend: zone.trend, pct: zone.pct });
 }
 
+function getIncidents(args: z.infer<typeof incidentsArgs>, context: AiToolContext) {
+  const limit = args.limit ?? 10;
+  const incidents = (context.incidents ?? []).slice(0, limit).map((incident) => ({
+    id: incident.id,
+    severity: incident.triage.severity,
+    category: incident.triage.category,
+    zoneId: incident.zoneId,
+    summary: incident.triage.summary,
+    status: incident.status,
+    createdMinute: incident.createdMinute,
+  }));
+  return ok(incidents);
+}
+
 interface ToolDef {
   readonly description: string;
   readonly schema: z.ZodType;
-  readonly run: (args: never, telemetry: TelemetrySnapshot) => Result<unknown>;
+  readonly run: (args: never, context: AiToolContext) => Result<unknown>;
 }
 
 const TOOL_REGISTRY = {
@@ -74,6 +99,11 @@ const TOOL_REGISTRY = {
     schema: zoneArgs,
     run: getTrend,
   },
+  getIncidents: {
+    description: "Latest triaged incidents from the operations log.",
+    schema: incidentsArgs,
+    run: getIncidents,
+  },
 } satisfies Record<string, ToolDef>;
 
 export type AiToolName = keyof typeof TOOL_REGISTRY;
@@ -84,7 +114,7 @@ export const AI_TOOL_NAMES: readonly AiToolName[] = Object.keys(TOOL_REGISTRY) a
 export function executeAiTool(
   name: string,
   args: unknown,
-  telemetry: TelemetrySnapshot,
+  context: AiToolContext,
 ): Result<unknown> {
   if (!Object.hasOwn(TOOL_REGISTRY, name)) {
     return err("tool-not-allowed", `tool ${name} is not in the allowlist`);
@@ -94,5 +124,5 @@ export function executeAiTool(
   if (!parsed.success) {
     return err("invalid-args", `invalid arguments for ${name}`);
   }
-  return tool.run(parsed.data as never, telemetry);
+  return tool.run(parsed.data as never, context);
 }

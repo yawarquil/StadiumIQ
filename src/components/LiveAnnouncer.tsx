@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatMessage } from "@/lib/i18n";
 import { useDict } from "@/features/i18n/LocaleProvider";
 import { useTelemetryStore } from "@/features/telemetry/store";
-import { zoneDisplayName } from "@/features/i18n/placeNames";
+import { zoneDisplayName } from "@/lib/i18n/placeNames";
 
 /**
  * Screen-reader announcer for new crowd alerts.

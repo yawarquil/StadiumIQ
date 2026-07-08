@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { WifiOff, X } from "lucide-react";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
+import { FanAnnouncements } from "@/features/announcements/FanAnnouncements";
 import { useI18n } from "@/features/i18n/LocaleProvider";
 
 /**
@@ -25,6 +26,7 @@ export function FanShell({
   const links = [
     { href: "/", label: dict.nav.home },
     { href: "/assistant", label: dict.nav.assistant },
+    { href: "/navigate", label: dict.nav.navigate },
   ];
 
   return (
@@ -56,6 +58,7 @@ export function FanShell({
       </header>
 
       {mockAi && <OfflineAiBanner />}
+      <FanAnnouncements />
 
       <main id="main" className="flex flex-1 flex-col px-4 py-8 sm:px-6">
         {children}

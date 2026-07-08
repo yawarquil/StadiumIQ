@@ -167,6 +167,7 @@ export const en = {
     prayerRoom: "Multi-faith prayer room",
     accessibleSeating: "Accessible seating ({direction})",
     concessionArea: "Food stands ({direction} Concourse)",
+    services: "Guest services (Gate {letter})",
   },
   match: {
     title: "Match center",
@@ -252,6 +253,7 @@ export const en = {
     handoverTitle: "Shift handover",
     generateHandover: "Generate handover briefing",
     handoverScope: "Covers the last 2 hours of alerts, incidents and peaks.",
+    handoverPeaks: "Occupancy peaks",
     announcementsTitle: "PA Announcement Studio",
     composeAnnouncement: "Announcement (English)",
     composePlaceholder: "Gate C is congested. Please use Gate D for faster entry.",

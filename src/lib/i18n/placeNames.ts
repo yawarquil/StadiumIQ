@@ -1,4 +1,5 @@
 import { formatMessage, type Dictionary } from "@/lib/i18n";
+import { type NodeLabel } from "@/lib/nav/graph";
 import { type MitigationSuggestion } from "@/lib/ai/mitigation";
 import { ZONES, isZoneId, type Direction } from "@/lib/simulation/stadium";
 
@@ -46,5 +47,39 @@ export function mitigationText(dict: Dictionary, suggestion: MitigationSuggestio
       return formatMessage(dict.alerts.mitStagger, {
         zone: zoneDisplayName(dict, suggestion.zoneId),
       });
+  }
+}
+
+/** Human name for a nav-graph node label (fully localized). */
+export function navNodeName(dict: Dictionary, label: NodeLabel): string {
+  switch (label.type) {
+    case "gate":
+      return formatMessage(dict.places.gate, { letter: label.letter });
+    case "concourse":
+      return formatMessage(dict.places.concourse, {
+        direction: directionName(dict, label.direction),
+      });
+    case "bowlEntry":
+      return formatMessage(dict.places.bowl, { direction: directionName(dict, label.direction) });
+    case "section":
+      return formatMessage(dict.places.section, { number: label.number });
+    case "accessibleSeating":
+      return formatMessage(dict.places.accessibleSeating, {
+        direction: directionName(dict, label.direction),
+      });
+    case "restroom":
+      return formatMessage(dict.places.restroom, {
+        direction: directionName(dict, label.direction),
+      });
+    case "concession":
+      return label.name;
+    case "firstAid":
+      return formatMessage(dict.places.firstAid, {
+        direction: directionName(dict, label.direction),
+      });
+    case "prayer":
+      return dict.places.prayerRoom;
+    case "services":
+      return formatMessage(dict.places.services, { letter: label.letter });
   }
 }

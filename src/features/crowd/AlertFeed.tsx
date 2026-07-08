@@ -4,7 +4,7 @@ import { BellRing, Check, Sparkles } from "lucide-react";
 import { formatMessage } from "@/lib/i18n";
 import { matchClockAt } from "@/lib/simulation/timeline";
 import { useDict } from "@/features/i18n/LocaleProvider";
-import { mitigationText, zoneDisplayName } from "@/features/i18n/placeNames";
+import { mitigationText, zoneDisplayName } from "@/lib/i18n/placeNames";
 import { useTelemetryStore } from "@/features/telemetry/store";
 
 /**

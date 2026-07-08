@@ -83,6 +83,23 @@ export const telemetrySnapshotSchema = z.object({
   events: z.array(matchEventSchema),
   /** Cache key component for AI answers over live data. */
   dataVersion: z.number().int().nonnegative(),
+  /** PA broadcasts merged in by the stream route (empty from the engine). */
+  announcements: z
+    .array(
+      z.strictObject({
+        id: z.string(),
+        simMinute: z.number().int().nonnegative(),
+        translations: z.strictObject({
+          en: z.string(),
+          es: z.string(),
+          fr: z.string(),
+          ar: z.string(),
+          pt: z.string(),
+          de: z.string(),
+        }),
+      }),
+    )
+    .default([]),
 });
 
 export type TelemetrySnapshot = z.infer<typeof telemetrySnapshotSchema>;
@@ -101,5 +118,6 @@ export function buildSnapshot(state: SimState): TelemetrySnapshot {
     concessions: [...concessionSnapshots(state)],
     events: [...eventsUpTo(state.minute)],
     dataVersion: state.minute,
+    announcements: [],
   };
 }

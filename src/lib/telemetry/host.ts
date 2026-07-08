@@ -19,20 +19,38 @@ const LOOP_START_MINUTE = 120;
 
 type Listener = (snapshot: TelemetrySnapshot) => void;
 
+export interface HubHistorySample {
+  readonly minute: number;
+  readonly zonesPct: Readonly<Record<string, number>>;
+}
+
 export interface TelemetryHub {
   readonly current: () => TelemetrySnapshot;
   readonly subscribe: (listener: Listener) => () => void;
+  /** Rolling ~2 sim-hours of occupancy samples (one every 5 sim-minutes). */
+  readonly history: () => readonly HubHistorySample[];
 }
 
 function createHub(): TelemetryHub {
   let state: SimState = createInitialState(LIVE_SEED, LOOP_START_MINUTE);
   let snapshot = buildSnapshot(state);
   const listeners = new Set<Listener>();
+  const historySamples: HubHistorySample[] = [];
+
+  const sampleHistory = (): void => {
+    if (snapshot.minute % 5 !== 0) return;
+    const zonesPct: Record<string, number> = {};
+    for (const zone of snapshot.zones) zonesPct[zone.id] = zone.pct;
+    historySamples.push({ minute: snapshot.minute, zonesPct });
+    if (historySamples.length > 24) historySamples.shift();
+  };
+  sampleHistory();
 
   const timer = setInterval(() => {
     state =
       state.minute >= SIM_END_MIN ? createInitialState(LIVE_SEED, LOOP_START_MINUTE) : tick(state);
     snapshot = buildSnapshot(state);
+    sampleHistory();
     for (const listener of listeners) {
       listener(snapshot);
     }
@@ -48,6 +66,7 @@ function createHub(): TelemetryHub {
         listeners.delete(listener);
       };
     },
+    history: () => historySamples,
   };
 }
 

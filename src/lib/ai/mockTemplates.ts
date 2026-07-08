@@ -13,6 +13,14 @@ export interface MockTemplateSet {
   readonly promptProbe: string;
   readonly fastestGate: string;
   readonly gateWait: string;
+  readonly askOver: string;
+  readonly askNoneOver: string;
+  readonly askCompare: string;
+  readonly askBusiest: string;
+  readonly askIncidents: string;
+  readonly askIncidentsNone: string;
+  readonly askFallback: string;
+  readonly handoverRecommendation: string;
 }
 
 export const MOCK_TEMPLATES: Readonly<Record<Locale, MockTemplateSet>> = {
@@ -27,6 +35,16 @@ export const MOCK_TEMPLATES: Readonly<Record<Locale, MockTemplateSet>> = {
     fastestGate: "Right now {gate} has the shortest line — about {minutes} min wait.",
     gateWait:
       "{gate} currently has around {count} people in line — about {minutes} min wait ({status}).",
+    askOver: "Above {pct}% right now: {list}.",
+    askNoneOver: "Nothing is above {pct}% right now.",
+    askCompare: "Average food-stand wait — {a}: {aMin} min · {b}: {bMin} min.",
+    askBusiest: "Busiest right now: {list}.",
+    askIncidents: "{count} incidents logged. Latest: {latest}",
+    askIncidentsNone: "No incidents in the log.",
+    askFallback:
+      "I can answer questions about live occupancy, gate queues, trends and incidents — try asking which gates are above 80%.",
+    handoverRecommendation:
+      "Keep an eye on {zone} — it peaked at {pct}% this window and may resurge during egress.",
   },
   es: {
     greeting:
@@ -40,6 +58,16 @@ export const MOCK_TEMPLATES: Readonly<Record<Locale, MockTemplateSet>> = {
     fastestGate: "Ahora mismo {gate} tiene la fila más corta — unos {minutes} min de espera.",
     gateWait:
       "{gate} tiene ahora unas {count} personas en fila — unos {minutes} min de espera ({status}).",
+    askOver: "Por encima del {pct}% ahora: {list}.",
+    askNoneOver: "Nada supera el {pct}% en este momento.",
+    askCompare: "Espera media en puestos — {a}: {aMin} min · {b}: {bMin} min.",
+    askBusiest: "Lo más concurrido ahora: {list}.",
+    askIncidents: "{count} incidentes registrados. Último: {latest}",
+    askIncidentsNone: "No hay incidentes registrados.",
+    askFallback:
+      "Puedo responder sobre ocupación en vivo, filas en puertas, tendencias e incidentes — prueba preguntando qué puertas superan el 80%.",
+    handoverRecommendation:
+      "Vigila {zone} — alcanzó un pico de {pct}% en este período y podría repetirse durante la salida.",
   },
   fr: {
     greeting:
@@ -53,6 +81,16 @@ export const MOCK_TEMPLATES: Readonly<Record<Locale, MockTemplateSet>> = {
     fastestGate: "En ce moment, {gate} a la file la plus courte — environ {minutes} min d'attente.",
     gateWait:
       "{gate} compte environ {count} personnes en file — environ {minutes} min d'attente ({status}).",
+    askOver: "Au-dessus de {pct}% en ce moment : {list}.",
+    askNoneOver: "Rien ne dépasse {pct}% pour le moment.",
+    askCompare: "Attente moyenne aux stands — {a} : {aMin} min · {b} : {bMin} min.",
+    askBusiest: "Les plus fréquentés en ce moment : {list}.",
+    askIncidents: "{count} incidents enregistrés. Dernier : {latest}",
+    askIncidentsNone: "Aucun incident enregistré.",
+    askFallback:
+      "Je peux répondre sur l'occupation en direct, les files aux portes, les tendances et les incidents — demandez par exemple quelles portes dépassent 80 %.",
+    handoverRecommendation:
+      "Surveillez {zone} — pic à {pct}% sur la période, risque de reprise à la sortie.",
   },
   ar: {
     greeting:
@@ -65,6 +103,16 @@ export const MOCK_TEMPLATES: Readonly<Record<Locale, MockTemplateSet>> = {
     fastestGate: "حاليًا {gate} لديها أقصر طابور — نحو {minutes} دقيقة انتظار.",
     gateWait:
       "{gate} فيها الآن نحو {count} شخصًا في الطابور — نحو {minutes} دقيقة انتظار ({status}).",
+    askOver: "فوق {pct}٪ الآن: {list}.",
+    askNoneOver: "لا شيء يتجاوز {pct}٪ حاليًا.",
+    askCompare: "متوسط الانتظار عند الأكشاك — {a}: {aMin} د · {b}: {bMin} د.",
+    askBusiest: "الأكثر ازدحامًا الآن: {list}.",
+    askIncidents: "{count} بلاغات مسجلة. الأحدث: {latest}",
+    askIncidentsNone: "لا توجد بلاغات مسجلة.",
+    askFallback:
+      "أستطيع الإجابة عن الإشغال المباشر وطوابير البوابات والاتجاهات والبلاغات — جرّب أن تسأل أي البوابات فوق 80٪.",
+    handoverRecommendation:
+      "راقبوا {zone} — بلغت ذروتها {pct}٪ في هذه الفترة وقد تتكرر أثناء الخروج.",
   },
   pt: {
     greeting:
@@ -78,6 +126,16 @@ export const MOCK_TEMPLATES: Readonly<Record<Locale, MockTemplateSet>> = {
     fastestGate: "Agora {gate} tem a fila mais curta — cerca de {minutes} min de espera.",
     gateWait:
       "{gate} tem agora cerca de {count} pessoas na fila — cerca de {minutes} min de espera ({status}).",
+    askOver: "Acima de {pct}% agora: {list}.",
+    askNoneOver: "Nada está acima de {pct}% no momento.",
+    askCompare: "Espera média nas barracas — {a}: {aMin} min · {b}: {bMin} min.",
+    askBusiest: "Mais cheios agora: {list}.",
+    askIncidents: "{count} ocorrências registradas. Última: {latest}",
+    askIncidentsNone: "Nenhuma ocorrência registrada.",
+    askFallback:
+      "Posso responder sobre ocupação ao vivo, filas nos portões, tendências e ocorrências — tente perguntar quais portões estão acima de 80%.",
+    handoverRecommendation:
+      "Fique de olho em {zone} — atingiu pico de {pct}% no período e pode voltar a subir na saída.",
   },
   de: {
     greeting: "Hallo! Ich helfe bei Toren, Essen, Services und der Heimreise. Was brauchen Sie?",
@@ -90,5 +148,15 @@ export const MOCK_TEMPLATES: Readonly<Record<Locale, MockTemplateSet>> = {
     fastestGate: "Gerade hat {gate} die kürzeste Schlange — etwa {minutes} Min. Wartezeit.",
     gateWait:
       "{gate} hat aktuell rund {count} Personen in der Schlange — etwa {minutes} Min. Wartezeit ({status}).",
+    askOver: "Derzeit über {pct}%: {list}.",
+    askNoneOver: "Derzeit liegt nichts über {pct}%.",
+    askCompare: "Durchschnittliche Wartezeit an den Ständen — {a}: {aMin} Min. · {b}: {bMin} Min.",
+    askBusiest: "Am vollsten gerade: {list}.",
+    askIncidents: "{count} Vorfälle erfasst. Zuletzt: {latest}",
+    askIncidentsNone: "Keine Vorfälle erfasst.",
+    askFallback:
+      "Ich beantworte Fragen zu Live-Auslastung, Warteschlangen, Trends und Vorfällen — fragen Sie z. B., welche Tore über 80% liegen.",
+    handoverRecommendation:
+      "Behalten Sie {zone} im Blick — Spitzenwert {pct}% in diesem Zeitraum, kann beim Auslass erneut steigen.",
   },
 };

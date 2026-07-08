@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getProvider } from "@/lib/ai";
 import { getSharedAiCache, makeCacheKey } from "@/lib/ai/cache";
 import { detectInjection, isPromptProbe, sanitizeUserText } from "@/lib/ai/guards";
+import { getClientIdentity, sessionCookieHeader } from "@/lib/ai/http";
 import { MOCK_TEMPLATES } from "@/lib/ai/mockTemplates";
 import { buildConciergeSystemPrompt } from "@/lib/ai/prompts";
 import { guardedStream } from "@/lib/ai/streaming";
@@ -29,26 +30,6 @@ const chatBodySchema = z.strictObject({
     .default([]),
 });
 
-const SESSION_COOKIE = "siq_sid";
-
-/** Rate-limit identity: anonymous session cookie, falling back to IP. */
-function clientKey(request: Request): { key: string; newSessionId: string | null } {
-  const cookies = request.headers.get("cookie") ?? "";
-  const match = /(?:^|;\s*)siq_sid=([\w-]+)/.exec(cookies);
-  if (match?.[1]) return { key: `sid:${match[1]}`, newSessionId: null };
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const ip = forwarded.split(",")[0]?.trim();
-    if (ip) return { key: `ip:${ip}`, newSessionId: crypto.randomUUID() };
-  }
-  return { key: "anon", newSessionId: crypto.randomUUID() };
-}
-
-function sessionCookieHeader(sessionId: string): string {
-  const secure = env.isProduction ? "; Secure" : "";
-  return `${SESSION_COOKIE}=${sessionId}; Path=/; HttpOnly; SameSite=Lax${secure}`;
-}
-
 /** Split cached text into chunks so replays stream like live answers. */
 function chunksOf(text: string): string[] {
   const words = text.split(/(?<=\s)/);
@@ -66,7 +47,7 @@ function chunksOf(text: string): string[] {
  * timeout/retry guard → cache fill.
  */
 export async function POST(request: Request): Promise<Response> {
-  const { key, newSessionId } = clientKey(request);
+  const { key, newSessionId } = getClientIdentity(request);
   const rate = getAiRateLimiter().check(key);
   if (!rate.allowed) {
     return NextResponse.json(

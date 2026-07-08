@@ -83,7 +83,7 @@ function answerLiveIntent(
 
   if (gateMatch?.[1]) {
     const gateId = `gate-${gateMatch[1].toLowerCase()}` as GateId;
-    const stats = executeAiTool("getQueueStats", { gateId }, telemetry);
+    const stats = executeAiTool("getQueueStats", { gateId }, { telemetry });
     if (stats.ok && Array.isArray(stats.value) && stats.value.length === 1) {
       const gate = stats.value[0] as {
         queueLength: number;
@@ -99,7 +99,7 @@ function answerLiveIntent(
     }
   }
 
-  const all = executeAiTool("getQueueStats", {}, telemetry);
+  const all = executeAiTool("getQueueStats", {}, { telemetry });
   if (!all.ok || !Array.isArray(all.value) || all.value.length === 0) return null;
   const gates = all.value as readonly {
     gateId: GateId;

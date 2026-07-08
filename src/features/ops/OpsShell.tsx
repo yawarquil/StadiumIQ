@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
 import { LiveAnnouncer } from "@/components/LiveAnnouncer";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { useI18n } from "@/features/i18n/LocaleProvider";
 import { useTelemetryStore } from "@/features/telemetry/store";
 
@@ -14,25 +17,65 @@ export function OpsShell({ children }: { readonly children: ReactNode }) {
       <header className="border-b border-edge bg-surface/80">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <span className="text-lg font-black tracking-tight">{dict.common.appName}</span>
+            <Link href="/" className="text-lg font-black tracking-tight text-cloud">
+              {dict.common.appName}
+            </Link>
             <span className="rounded bg-ink-soft px-1.5 py-0.5 text-[10px] font-extrabold tracking-[0.2em] text-live">
               OPS
             </span>
           </div>
           <SimStatus />
           <div className="flex items-center gap-4">
-            <span className="hidden rounded-full border border-edge px-3 py-1 text-xs font-medium text-cloud-muted md:inline">
+            <span className="hidden rounded-full border border-edge px-3 py-1 text-xs font-medium text-cloud-muted xl:inline">
               {dict.common.simulatedBadge}
             </span>
             <ConnectionBadge />
+            <LocaleSwitcher />
           </div>
         </div>
+        <OpsNav />
       </header>
       <main id="main" className="flex-1 px-4 py-6 sm:px-6">
         {children}
       </main>
       <LiveAnnouncer />
     </div>
+  );
+}
+
+/** Section navigation for the ops surfaces. */
+function OpsNav() {
+  const { dict } = useI18n();
+  const pathname = usePathname();
+  const links = [
+    { href: "/ops", label: dict.nav.opsDashboard },
+    { href: "/ops/incidents", label: dict.nav.incidents },
+    { href: "/ops/announcements", label: dict.nav.announcements },
+    { href: "/ops/ask", label: dict.nav.askOps },
+  ];
+
+  return (
+    <nav aria-label={dict.a11y.mainNavigation} className="border-t border-edge/60">
+      <div className="mx-auto flex w-full max-w-7xl items-center gap-1 overflow-x-auto px-4 sm:px-6">
+        {links.map((link) => {
+          const active = pathname === link.href;
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={active ? "page" : undefined}
+              className={`flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm font-semibold transition-colors ${
+                active
+                  ? "border-live text-live"
+                  : "border-transparent text-cloud-muted hover:text-cloud"
+              }`}
+            >
+              {link.label}
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
 

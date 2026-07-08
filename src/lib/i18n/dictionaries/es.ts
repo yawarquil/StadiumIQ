@@ -165,6 +165,7 @@ export const es: Dictionary = {
     prayerRoom: "Sala de oración multiconfesional",
     accessibleSeating: "Asientos accesibles ({direction})",
     concessionArea: "Puestos de comida (Explanada {direction})",
+    services: "Servicios al cliente (Puerta {letter})",
   },
   match: {
     title: "Centro del partido",
@@ -252,6 +253,7 @@ export const es: Dictionary = {
     handoverTitle: "Cambio de turno",
     generateHandover: "Generar informe de cambio de turno",
     handoverScope: "Cubre las últimas 2 horas de alertas, incidentes y picos.",
+    handoverPeaks: "Picos de ocupación",
     announcementsTitle: "Estudio de Anuncios por Megafonía",
     composeAnnouncement: "Anuncio (en inglés)",
     composePlaceholder:

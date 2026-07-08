@@ -1,7 +1,7 @@
 "use client";
 
 import { useI18n } from "@/features/i18n/LocaleProvider";
-import { trendLabel, zoneDisplayName } from "@/features/i18n/placeNames";
+import { trendLabel, zoneDisplayName } from "@/lib/i18n/placeNames";
 import { useTelemetryStore } from "@/features/telemetry/store";
 
 /** Accessible tabular alternative to the heatmap — same data, same order. */

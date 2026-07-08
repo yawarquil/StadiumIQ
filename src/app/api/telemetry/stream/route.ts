@@ -1,3 +1,4 @@
+import { listAnnouncements } from "@/lib/announcements/store";
 import { getTelemetryHub } from "@/lib/telemetry/host";
 import { type TelemetrySnapshot } from "@/lib/telemetry/snapshot";
 
@@ -30,7 +31,9 @@ export function GET(request: Request): Response {
       };
 
       const send = (snapshot: TelemetrySnapshot): void => {
-        write(`data: ${JSON.stringify(snapshot)}\n\n`);
+        // PA broadcasts ride along in the shared stream — one connection.
+        const payload = { ...snapshot, announcements: listAnnouncements() };
+        write(`data: ${JSON.stringify(payload)}\n\n`);
       };
 
       write("retry: 4000\n\n");

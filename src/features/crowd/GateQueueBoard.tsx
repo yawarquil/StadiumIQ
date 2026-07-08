@@ -2,7 +2,7 @@
 
 import { AlertTriangle, CheckCircle2, CircleDot } from "lucide-react";
 import { useI18n } from "@/features/i18n/LocaleProvider";
-import { zoneDisplayName } from "@/features/i18n/placeNames";
+import { zoneDisplayName } from "@/lib/i18n/placeNames";
 import { useTelemetryStore } from "@/features/telemetry/store";
 
 /** Per-gate queue board: queue length, throughput, predicted wait, status. */

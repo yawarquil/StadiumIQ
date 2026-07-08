@@ -163,6 +163,7 @@ export const ar: Dictionary = {
     prayerRoom: "غرفة الصلاة متعددة الأديان",
     accessibleSeating: "مقاعد سهلة الوصول ({direction})",
     concessionArea: "أكشاك الطعام (الرواق {direction})",
+    services: "خدمات الضيوف (بوابة {letter})",
   },
   match: {
     title: "مركز المباراة",
@@ -248,6 +249,7 @@ export const ar: Dictionary = {
     handoverTitle: "تسليم المناوبة",
     generateHandover: "إنشاء تقرير تسليم المناوبة",
     handoverScope: "يشمل آخر ساعتين من التنبيهات والحوادث والذرى.",
+    handoverPeaks: "ذروات الإشغال",
     announcementsTitle: "استوديو إعلانات مكبر الصوت",
     composeAnnouncement: "الإعلان (بالإنجليزية)",
     composePlaceholder: "البوابة C مزدحمة. يُرجى استخدام البوابة D لدخول أسرع.",

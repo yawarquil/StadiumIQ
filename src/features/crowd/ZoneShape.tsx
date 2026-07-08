@@ -4,7 +4,7 @@ import { useShallow } from "zustand/react/shallow";
 import { formatMessage } from "@/lib/i18n";
 import { type Point } from "@/lib/simulation/stadium";
 import { useDict } from "@/features/i18n/LocaleProvider";
-import { trendLabel, zoneDisplayName } from "@/features/i18n/placeNames";
+import { trendLabel, zoneDisplayName } from "@/lib/i18n/placeNames";
 import { selectZoneView, useTelemetryStore } from "@/features/telemetry/store";
 import { bucketFor } from "./heatScale";
 

@@ -58,3 +58,19 @@ describe("createAiCache", () => {
     expect(cache.get("d")).toBe("4");
   });
 });
+
+describe("createAiCache — overwrite and shared instance", () => {
+  it("overwrites an existing key without eviction", () => {
+    const cache = createAiCache({ maxEntries: 2, ttlMs: 300_000, now: () => 0 });
+    cache.set("a", "1");
+    cache.set("b", "2");
+    cache.set("a", "1-updated");
+    expect(cache.get("a")).toBe("1-updated");
+    expect(cache.get("b")).toBe("2");
+  });
+
+  it("getSharedAiCache returns one process-wide instance", async () => {
+    const { getSharedAiCache } = await import("./cache");
+    expect(getSharedAiCache()).toBe(getSharedAiCache());
+  });
+});

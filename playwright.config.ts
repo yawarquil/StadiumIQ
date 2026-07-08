@@ -9,7 +9,11 @@ const isCI = process.env.CI === "true" || process.env.CI === "1";
  */
 export default defineConfig({
   testDir: "./e2e",
-  fullyParallel: true,
+  // Serial on purpose: the demo server holds shared in-memory state (anon
+  // rate-limit bucket before the session cookie lands, announcement +
+  // incident stores), so parallel contexts would interfere across specs.
+  fullyParallel: false,
+  workers: 1,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   reporter: isCI ? [["list"], ["html", { open: "never" }]] : [["list"]],
