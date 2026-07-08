@@ -47,11 +47,11 @@ CHROME_PATH=<playwright chromium> npx lighthouse@12 http://localhost:3000/ \
 
 | Route | Render-critical first-load JS |
 | --- | --- |
-| `/login` | 239 KB |
+| `/login` | 241 KB |
 | `/ops/announcements`, `/ops/ask` | 242 KB |
 | `/ops/incidents`, `/volunteer` | 244 KB |
-| `/`, `/assistant`, `/navigate`, `/match`, `/food` | 247 KB |
-| `/ops` | 248 KB |
+| `/`, `/assistant`, `/navigate`, `/match`, `/food` | 248 KB |
+| `/ops` | 249 KB |
 
 Every route is under budget. Largest shared, cached chunks: react framework, **zod ~63 KB gzip** (the validation seam — every API body, env, LLM structured output and SSE frame; ADR 0008), and the six-locale i18n dictionaries + knowledge base ~38 KB. These are shared vendor chunks amortized (downloaded once, cached across routes). Deferring zod off first-load is a tracked future optimization (~63 KB potential) but is not pursued here because the budget is met and zod is a documented security control.
 
