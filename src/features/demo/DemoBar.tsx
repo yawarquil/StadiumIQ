@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CirclePlay, CircleStop } from "lucide-react";
 import { useI18n } from "@/features/i18n/LocaleProvider";
-import { startFinaleDemo, type DemoHandle } from "./demoController";
+import type { DemoHandle } from "./demoController";
 
 /**
  * "Play demo scenario" control, mounted app-wide. Auto-starts when the URL
@@ -17,11 +17,19 @@ export function DemoBar() {
   const searchParams = useSearchParams();
   const [running, setRunning] = useState(false);
   const handleRef = useRef<DemoHandle | null>(null);
+  const startingRef = useRef(false);
 
   const start = (): void => {
-    if (handleRef.current) return;
-    handleRef.current = startFinaleDemo();
-    setRunning(true);
+    if (handleRef.current || startingRef.current) return;
+    startingRef.current = true;
+    // The demo controller pulls in the full simulation engine — load it only
+    // when the demo actually runs, keeping it out of every route's first load.
+    void import("./demoController").then(({ startFinaleDemo }) => {
+      startingRef.current = false;
+      if (handleRef.current) return;
+      handleRef.current = startFinaleDemo();
+      setRunning(true);
+    });
   };
   const stop = (): void => {
     handleRef.current?.stop();

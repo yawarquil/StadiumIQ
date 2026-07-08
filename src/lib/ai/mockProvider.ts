@@ -1,7 +1,7 @@
 import { getDictionary, formatMessage } from "@/lib/i18n";
 import { type Locale } from "@/lib/i18n/types";
 import { GATE_LETTERS, type GateId } from "@/lib/simulation/stadium";
-import { type TelemetryGate, type TelemetrySnapshot } from "@/lib/telemetry/snapshot";
+import { type TelemetryGate, type TelemetrySnapshot } from "@/lib/telemetry/types";
 import { detectInjection, isPromptProbe } from "./guards";
 import { KNOWLEDGE_BASE } from "./knowledge";
 import { MOCK_TEMPLATES } from "./mockTemplates";

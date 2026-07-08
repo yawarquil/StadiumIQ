@@ -1,4 +1,4 @@
-import { type TelemetrySnapshot } from "@/lib/telemetry/snapshot";
+import { type TelemetrySnapshot } from "@/lib/telemetry/types";
 
 /**
  * Concession pre-order math. Pure — the demo checkout has NO payment (labeled

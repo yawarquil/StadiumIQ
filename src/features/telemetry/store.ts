@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { suggestMitigation, type MitigationSuggestion } from "@/lib/ai/mitigation";
 import { isZoneId } from "@/lib/simulation/stadium";
-import { type TelemetrySnapshot } from "@/lib/telemetry/snapshot";
+import { type TelemetrySnapshot } from "@/lib/telemetry/types";
 
 /**
  * App-wide telemetry store (one instance, one upstream connection).

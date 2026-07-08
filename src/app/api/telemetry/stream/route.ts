@@ -1,6 +1,6 @@
 import { listAnnouncements } from "@/lib/announcements/store";
 import { getTelemetryHub } from "@/lib/telemetry/host";
-import { type TelemetrySnapshot } from "@/lib/telemetry/snapshot";
+import { type TelemetrySnapshot } from "@/lib/telemetry/types";
 
 export const dynamic = "force-dynamic";
 

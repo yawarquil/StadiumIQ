@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, type ReactNode } from "react";
 import { LocaleProvider } from "@/features/i18n/LocaleProvider";
-import { connectTelemetry } from "@/features/telemetry/transport";
 import { useTelemetryStore } from "@/features/telemetry/store";
 import { DemoBar } from "@/features/demo/DemoBar";
 
@@ -10,13 +9,25 @@ import { DemoBar } from "@/features/demo/DemoBar";
  * Establishes the single app-wide telemetry connection — unless the finale
  * demo has taken over the store (connection === "demo"), in which case the
  * live stream stays closed so the two sources never fight.
+ *
+ * The transport module (and its zod payload schema) is imported lazily so it
+ * stays out of every route's first-load JS — telemetry connects just after
+ * paint, in an effect, which is when it's needed anyway.
  */
 function TelemetryLink() {
   const connection = useTelemetryStore((state) => state.connection);
   const demoActive = connection === "demo";
   useEffect(() => {
     if (demoActive) return;
-    return connectTelemetry();
+    let dispose: (() => void) | undefined;
+    let cancelled = false;
+    void import("@/features/telemetry/transport").then(({ connectTelemetry }) => {
+      if (!cancelled) dispose = connectTelemetry();
+    });
+    return () => {
+      cancelled = true;
+      dispose?.();
+    };
   }, [demoActive]);
   return null;
 }

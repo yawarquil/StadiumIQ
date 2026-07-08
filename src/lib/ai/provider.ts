@@ -1,5 +1,5 @@
 import { type Locale } from "@/lib/i18n/types";
-import { type TelemetrySnapshot } from "@/lib/telemetry/snapshot";
+import { type TelemetrySnapshot } from "@/lib/telemetry/types";
 
 /**
  * The single LLM contract every AI feature talks to.

@@ -7,7 +7,7 @@ import {
   type ZoneId,
 } from "@/lib/simulation/stadium";
 import { QUADRANTS } from "@/lib/nav/graph";
-import { type TelemetrySnapshot } from "@/lib/telemetry/snapshot";
+import { type TelemetrySnapshot } from "@/lib/telemetry/types";
 
 /**
  * Deterministic crowd-mitigation suggester.

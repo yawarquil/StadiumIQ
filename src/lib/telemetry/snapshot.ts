@@ -102,10 +102,11 @@ export const telemetrySnapshotSchema = z.object({
     .default([]),
 });
 
-export type TelemetrySnapshot = z.infer<typeof telemetrySnapshotSchema>;
-export type TelemetryZone = z.infer<typeof zoneSnapshotSchema>;
-export type TelemetryGate = z.infer<typeof gateSnapshotSchema>;
-export type TelemetryConcession = z.infer<typeof concessionSnapshotSchema>;
+// Types live in ./types (zod-free) so type-only consumers don't bundle zod.
+// Imported for local use and re-exported for convenience; the schema above
+// validates against these exact shapes.
+import { type TelemetrySnapshot } from "./types";
+export type { TelemetrySnapshot, TelemetryZone, TelemetryGate, TelemetryConcession } from "./types";
 
 /** Project engine state into the client-facing snapshot. */
 export function buildSnapshot(state: SimState): TelemetrySnapshot {

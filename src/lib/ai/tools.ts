@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GATE_IDS, isZoneId } from "@/lib/simulation/stadium";
-import { type TelemetrySnapshot } from "@/lib/telemetry/snapshot";
+import { type TelemetrySnapshot } from "@/lib/telemetry/types";
 import { type StoredIncident } from "@/lib/incidents/store";
 import { err, ok, type Result } from "./provider";
 
