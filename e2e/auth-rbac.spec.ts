@@ -69,6 +69,45 @@ test.describe("auth & RBAC", () => {
     expect(triage.status()).toBe(201);
   });
 
+  // The complete staff-only surface — every entry must be gated, not just the
+  // one endpoint spot-checked above.
+  const STAFF_ONLY_APIS: readonly { readonly path: string; readonly body: unknown }[] = [
+    { path: "/api/ai/ask-ops", body: { question: "which gates are over 80%?", locale: "en" } },
+    { path: "/api/ai/announce", body: { text: "Gate C is congested, please use Gate D." } },
+    { path: "/api/ai/handover", body: { locale: "en" } },
+    {
+      path: "/api/announcements/broadcast",
+      body: { translations: { en: "x", es: "x", fr: "x", ar: "x", pt: "x", de: "x" } },
+    },
+  ];
+  const OPS_PAGES = ["/ops", "/ops/incidents", "/ops/announcements", "/ops/ask"] as const;
+
+  test("(a) every ops page redirects an anonymous visitor to login", async ({ page }) => {
+    for (const path of OPS_PAGES) {
+      await page.goto(path);
+      await expect(page, `expected ${path} to redirect`).toHaveURL(/\/login\?from=/);
+    }
+  });
+
+  test("(a) every staff-only API returns 401 to an anonymous caller", async ({ request }) => {
+    for (const api of STAFF_ONLY_APIS) {
+      const response = await request.post(api.path, { data: api.body });
+      expect(response.status(), `expected 401 from ${api.path}`).toBe(401);
+    }
+  });
+
+  test("(b) every staff-only API returns 403 to a volunteer session", async ({ request }) => {
+    const login = await request.post("/api/auth/login", {
+      data: { email: "volunteer@stadiumiq.demo", password: "GateC2026!" },
+      headers: { "x-forwarded-for": "198.51.100.77" },
+    });
+    expect(login.status()).toBe(200);
+    for (const api of STAFF_ONLY_APIS) {
+      const response = await request.post(api.path, { data: api.body });
+      expect(response.status(), `expected 403 from ${api.path}`).toBe(403);
+    }
+  });
+
   test("volunteer signs in and sees their Gate C hub", async ({ page }) => {
     await page.goto("/login");
     await page.getByRole("button", { name: /Gate C coordinator/ }).click();

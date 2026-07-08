@@ -93,6 +93,28 @@ describe("ConciergeChat", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders hostile model output as inert text, never as HTML (A03/XSS)", async () => {
+    const xss = '<img src=x onerror="window.__pwned=1"> <script>window.__pwned=2</script> hi';
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      sseResponse([
+        { type: "chunk", text: xss },
+        { type: "done" },
+      ]),
+    );
+
+    const user = userEvent.setup();
+    const { container } = renderChat();
+    await user.type(screen.getByLabelText("Your question"), "hello");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+
+    // The payload appears as a literal text node…
+    expect(await screen.findByText(/onerror=.*window\.__pwned=1/)).toBeInTheDocument();
+    // …and no live element was ever created from it.
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("script")).toBeNull();
+    expect((window as unknown as { __pwned?: number }).__pwned).toBeUndefined();
+  });
+
   it("degrades to a labeled error bubble when the stream fails", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       sseResponse([
