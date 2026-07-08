@@ -44,6 +44,7 @@ export const de: Dictionary = {
     alertFeed: "Betriebswarnungen",
     announcementFeed: "Stadiondurchsagen",
     routeOnMap: "Vorgeschlagene Route auf der Stadionkarte hervorgehoben",
+    mapSetStart: "Startpunkt festlegen: {zone}, {pct}% belegt",
   },
   nav: {
     home: "Start",
@@ -129,6 +130,8 @@ export const de: Dictionary = {
     stepElevator: "Nehmen Sie den Aufzug bis {place}",
     stepRamp: "Folgen Sie der Rampe bis {place}",
     stepArrive: "Sie sind bei {place} angekommen",
+    mapHint: "Tippen Sie auf ein Tor, um Ihren Standort festzulegen.",
+    crowdLegend: "Andrang",
   },
   places: {
     north: "Norden",

@@ -58,6 +58,8 @@
   --warn: #8f5606; /* gold-ish TEXT on light */
   --alert: #b91c1c;
   --alert-fg: #ffffff;
+  --scrollbar-thumb: #c3ccdb;
+  --scrollbar-thumb-hover: #9fadc4;
   color-scheme: light;
 }
 
@@ -80,6 +82,8 @@
   --warn: #f5c518; /* broadcast gold TEXT on dark */
   --alert: #fb7185;
   --alert-fg: #12040a;
+  --scrollbar-thumb: #2a3a58;
+  --scrollbar-thumb-hover: #3c507a;
   color-scheme: dark;
 }
 
@@ -113,6 +117,74 @@ body {
   stroke-width: 3px;
 }
 
+/* ── Custom scrollbars ──────────────────────────────────────────────────────
+   One themed scrollbar everywhere instead of the platform default, so the
+   chrome matches both themes. Firefox uses scrollbar-width/color (inherited
+   from :root); Chromium/WebKit use the ::-webkit pseudo-elements. The thumb
+   is drawn inside a transparent border via background-clip, so it reads the
+   same on any surface color. */
+:root {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--scrollbar-thumb);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ── Fan map: interactive origin gates ──────────────────────────────────── */
+.fan-gate .fan-gate-body {
+  transition:
+    fill 0.15s ease,
+    stroke 0.15s ease;
+}
+.fan-gate:hover .fan-gate-body,
+.fan-gate:focus-visible .fan-gate-body {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+/* ── Fan map: route flow + destination pulse (motion-safe) ──────────────── */
+@keyframes route-dash {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+.route-flow {
+  stroke-dasharray: 9 7;
+  animation: route-dash 0.9s linear infinite;
+}
+@keyframes dest-pulse {
+  0% {
+    r: 6;
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    r: 16;
+    opacity: 0;
+  }
+}
+.dest-pulse {
+  animation: dest-pulse 1.8s ease-out infinite;
+}
+
 /* Live pulse dot — disabled under reduced motion below. */
 @keyframes live-pulse {
   0%,
@@ -136,5 +208,9 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* Draw the route as a clean solid line rather than a frozen dash. */
+  .route-flow {
+    stroke-dasharray: none;
   }
 }

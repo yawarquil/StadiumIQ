@@ -44,6 +44,7 @@ export const ar: Dictionary = {
     alertFeed: "تنبيهات العمليات",
     announcementFeed: "إعلانات الملعب",
     routeOnMap: "المسار المقترح مميز على خريطة الملعب",
+    mapSetStart: "تعيين نقطة البداية: {zone}، الإشغال {pct}%",
   },
   nav: {
     home: "الرئيسية",
@@ -127,6 +128,8 @@ export const ar: Dictionary = {
     stepElevator: "استقل المصعد إلى {place}",
     stepRamp: "اتبع المنحدر إلى {place}",
     stepArrive: "لقد وصلت إلى {place}",
+    mapHint: "انقر على بوابة لتحديد موقعك الحالي.",
+    crowdLegend: "مستوى الازدحام",
   },
   places: {
     north: "الشمال",

@@ -44,6 +44,7 @@ export const fr: Dictionary = {
     alertFeed: "Alertes opérationnelles",
     announcementFeed: "Annonces du stade",
     routeOnMap: "Itinéraire suggéré mis en évidence sur le plan du stade",
+    mapSetStart: "Définir le point de départ : {zone}, {pct}% d'occupation",
   },
   nav: {
     home: "Accueil",
@@ -131,6 +132,8 @@ export const fr: Dictionary = {
     stepElevator: "Prenez l'ascenseur jusqu'à {place}",
     stepRamp: "Suivez la rampe jusqu'à {place}",
     stepArrive: "Vous êtes arrivé à {place}",
+    mapHint: "Touchez une porte pour indiquer où vous êtes.",
+    crowdLegend: "Niveau d'affluence",
   },
   places: {
     north: "Nord",

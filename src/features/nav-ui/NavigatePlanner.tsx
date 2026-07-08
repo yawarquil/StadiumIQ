@@ -153,7 +153,7 @@ export function NavigatePlanner() {
       </div>
 
       <div className="flex items-start justify-center">
-        <FanMap route={route} />
+        <FanMap route={route} fromId={fromId} onPickStart={setFromId} />
       </div>
     </div>
   );

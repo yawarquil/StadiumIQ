@@ -47,6 +47,7 @@ export const en = {
     alertFeed: "Operations alerts",
     announcementFeed: "Stadium announcements",
     routeOnMap: "Suggested route highlighted on the stadium map",
+    mapSetStart: "Set start point: {zone}, {pct}% full",
   },
   nav: {
     home: "Home",
@@ -130,6 +131,8 @@ export const en = {
     stepElevator: "Take the elevator to {place}",
     stepRamp: "Follow the ramp to {place}",
     stepArrive: "You've arrived at {place}",
+    mapHint: "Tap a gate to set where you are.",
+    crowdLegend: "Crowd level",
   },
   places: {
     north: "North",
