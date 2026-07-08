@@ -1,5 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { loginAs } from "./helpers/auth";
+
+test.beforeEach(async ({ page }) => {
+  await loginAs(page, "staff");
+});
 
 test.describe("incident triage", () => {
   test("ops reports an incident, gets AI triage, and dedup flags a repeat", async ({ page }) => {

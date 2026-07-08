@@ -189,6 +189,9 @@ export const en = {
     noEventsYet: "The teams are still in the tunnel.",
     homeTeam: "Blue",
     awayTeam: "Gold",
+    score: "{home} {homeScore}–{awayScore} {away}",
+    scoreboard: "Scoreboard",
+    demoScenario: "Play demo scenario",
   },
   food: {
     title: "Food & drink",
@@ -210,6 +213,8 @@ export const en = {
     removeItem: "Remove {item}",
     total: "Total",
     queueAtStand: "{count} people in line",
+    orderAnother: "Order something else",
+    yourItems: "{count} items",
   },
   ops: {
     dashboardTitle: "Ops Command Center",
@@ -272,6 +277,8 @@ export const en = {
     reportHeading: "Report from your post",
     queueNow: "Queue at your gate",
     seeSomething: "See something? Log it — ops triages every report.",
+    gateStatus: "Gate status",
+    recentReports: "Recent reports from your post",
   },
   alerts: {
     feedTitle: "Alert feed",

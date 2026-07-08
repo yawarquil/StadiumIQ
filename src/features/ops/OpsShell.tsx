@@ -9,7 +9,13 @@ import { useI18n } from "@/features/i18n/LocaleProvider";
 import { useTelemetryStore } from "@/features/telemetry/store";
 
 /** Dark control-room chrome shared by every /ops page. */
-export function OpsShell({ children }: { readonly children: ReactNode }) {
+export function OpsShell({
+  userName,
+  children,
+}: {
+  readonly userName: string | null;
+  readonly children: ReactNode;
+}) {
   const { dict } = useI18n();
 
   return (
@@ -31,6 +37,7 @@ export function OpsShell({ children }: { readonly children: ReactNode }) {
             </span>
             <ConnectionBadge />
             <LocaleSwitcher />
+            {userName !== null && <SignOutChip userName={userName} />}
           </div>
         </div>
         <OpsNav />
@@ -40,6 +47,29 @@ export function OpsShell({ children }: { readonly children: ReactNode }) {
       </main>
       <LiveAnnouncer />
     </div>
+  );
+}
+
+/** Signed-in user chip with sign-out. */
+function SignOutChip({ userName }: { readonly userName: string }) {
+  const { dict } = useI18n();
+  const signOut = async (): Promise<void> => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.href = "/login";
+  };
+  return (
+    <span className="flex items-center gap-2">
+      <span className="text-sm font-semibold text-cloud">{userName}</span>
+      <button
+        type="button"
+        onClick={() => {
+          void signOut();
+        }}
+        className="min-h-11 rounded-md border border-edge px-2.5 text-xs font-medium text-cloud-muted transition-colors hover:border-live hover:text-live"
+      >
+        {dict.nav.logout}
+      </button>
+    </span>
   );
 }
 

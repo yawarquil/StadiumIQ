@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireRole } from "@/lib/auth/guard";
 import { z } from "zod";
 import { buildHandover } from "@/lib/ai/handover";
 import { enforceAiRateLimit, sessionCookieHeader } from "@/lib/ai/http";
@@ -14,6 +15,9 @@ const handoverBodySchema = z.strictObject({
 
 /** One-click shift-handover briefing over the last ~2 simulated hours. */
 export async function POST(request: Request): Promise<NextResponse> {
+  const guard = await requireRole(request, ["staff"]);
+  if (guard.denied) return guard.denied;
+
   const { denied, identity } = enforceAiRateLimit(request);
   if (denied) return denied;
 

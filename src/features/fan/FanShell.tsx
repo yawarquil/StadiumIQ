@@ -27,6 +27,8 @@ export function FanShell({
     { href: "/", label: dict.nav.home },
     { href: "/assistant", label: dict.nav.assistant },
     { href: "/navigate", label: dict.nav.navigate },
+    { href: "/match", label: dict.nav.match },
+    { href: "/food", label: dict.nav.food },
   ];
 
   return (

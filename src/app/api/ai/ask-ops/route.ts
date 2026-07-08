@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireRole } from "@/lib/auth/guard";
 import { z } from "zod";
 import { getProvider } from "@/lib/ai";
 import { buildAskOpsAnswer } from "@/lib/ai/askOps";
@@ -23,6 +24,9 @@ const askBodySchema = z.strictObject({
  * but the numbers (and the chart) always come from the tool layer.
  */
 export async function POST(request: Request): Promise<NextResponse> {
+  const guard = await requireRole(request, ["staff"]);
+  if (guard.denied) return guard.denied;
+
   const { denied, identity } = enforceAiRateLimit(request);
   if (denied) return denied;
 

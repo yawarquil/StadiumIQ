@@ -51,7 +51,7 @@ export function PaStudio() {
     setPhase("broadcasting");
     setError(null);
     try {
-      const response = await fetch("/api/announcements", {
+      const response = await fetch("/api/announcements/broadcast", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ translations: result.translations }),

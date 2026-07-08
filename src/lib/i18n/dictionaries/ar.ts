@@ -185,6 +185,9 @@ export const ar: Dictionary = {
     noEventsYet: "الفريقان ما زالا في النفق.",
     homeTeam: "الأزرق",
     awayTeam: "الذهبي",
+    score: "{home} {homeScore}–{awayScore} {away}",
+    scoreboard: "لوحة النتيجة",
+    demoScenario: "تشغيل سيناريو العرض",
   },
   food: {
     title: "الطعام والشراب",
@@ -206,6 +209,8 @@ export const ar: Dictionary = {
     removeItem: "إزالة {item}",
     total: "الإجمالي",
     queueAtStand: "{count} شخص في الطابور",
+    orderAnother: "اطلب شيئًا آخر",
+    yourItems: "{count} عناصر",
   },
   ops: {
     dashboardTitle: "مركز قيادة العمليات",
@@ -268,6 +273,8 @@ export const ar: Dictionary = {
     reportHeading: "بلاغ من موقعك",
     queueNow: "الطابور عند بوابتك",
     seeSomething: "رأيت شيئًا؟ سجّله — تراجع العمليات كل بلاغ.",
+    gateStatus: "حالة البوابة",
+    recentReports: "البلاغات الأخيرة من موقعك",
   },
   alerts: {
     feedTitle: "قائمة التنبيهات",

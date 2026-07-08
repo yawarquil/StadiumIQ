@@ -1,7 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { loginAs } from "./helpers/auth";
 
 test.describe("ops command center", () => {
+  test.beforeEach(async ({ page }) => {
+    await loginAs(page, "staff");
+  });
+
   test("renders live telemetry with zero console errors", async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on("console", (message) => {

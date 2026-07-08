@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireRole } from "@/lib/auth/guard";
 import { z } from "zod";
 import { getProvider } from "@/lib/ai";
 import { sanitizeUserText } from "@/lib/ai/guards";
@@ -30,6 +31,9 @@ const triageBodySchema = z.strictObject({
  * schema-valid.
  */
 export async function POST(request: Request): Promise<NextResponse> {
+  const guard = await requireRole(request, ["volunteer", "staff"]);
+  if (guard.denied) return guard.denied;
+
   const { denied, identity } = enforceAiRateLimit(request);
   if (denied) return denied;
 

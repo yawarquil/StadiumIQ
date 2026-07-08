@@ -1,0 +1,91 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import { decideAccess } from "./access";
+import { createSessionToken, verifySessionToken } from "./session";
+import { verifyCredentials } from "./users";
+
+describe("verifyCredentials", () => {
+  it("accepts the documented staff demo credentials", async () => {
+    const user = await verifyCredentials("ops@stadiumiq.demo", "WorldCup2026!");
+    expect(user?.role).toBe("staff");
+  });
+
+  it("accepts the documented volunteer demo credentials", async () => {
+    const user = await verifyCredentials("volunteer@stadiumiq.demo", "GateC2026!");
+    expect(user?.role).toBe("volunteer");
+    expect(user?.post).toBe("gate-c");
+  });
+
+  it("rejects a wrong password and an unknown email identically (no enumeration)", async () => {
+    expect(await verifyCredentials("ops@stadiumiq.demo", "wrong-password")).toBeNull();
+    expect(await verifyCredentials("nobody@example.com", "WorldCup2026!")).toBeNull();
+  });
+
+  it("is case-insensitive on email", async () => {
+    const user = await verifyCredentials("OPS@stadiumiq.demo", "WorldCup2026!");
+    expect(user?.role).toBe("staff");
+  });
+});
+
+describe("session tokens", () => {
+  it("round-trips a signed session", async () => {
+    const token = await createSessionToken({
+      email: "ops@stadiumiq.demo",
+      role: "staff",
+      name: "Marcus",
+    });
+    const session = await verifySessionToken(token);
+    expect(session).toMatchObject({ email: "ops@stadiumiq.demo", role: "staff", name: "Marcus" });
+  });
+
+  it("rejects tampered tokens", async () => {
+    const token = await createSessionToken({ email: "a@b.c", role: "staff", name: "X" });
+    expect(await verifySessionToken(`${token}x`)).toBeNull();
+    expect(await verifySessionToken("garbage")).toBeNull();
+  });
+
+  it("rejects expired tokens", async () => {
+    const token = await createSessionToken(
+      { email: "a@b.c", role: "staff", name: "X" },
+      { expiresInSeconds: -10 },
+    );
+    expect(await verifySessionToken(token)).toBeNull();
+  });
+});
+
+describe("decideAccess (RBAC matrix)", () => {
+  it("keeps fan surfaces open", () => {
+    expect(decideAccess("/", null)).toBe("allow");
+    expect(decideAccess("/assistant", null)).toBe("allow");
+  });
+
+  it("sends anonymous users to login for ops pages", () => {
+    expect(decideAccess("/ops", null)).toBe("login-redirect");
+    expect(decideAccess("/ops/incidents", null)).toBe("login-redirect");
+  });
+
+  it("forbids non-staff roles on ops surfaces and APIs", () => {
+    expect(decideAccess("/ops", "volunteer")).toBe("forbidden");
+    expect(decideAccess("/api/ai/ask-ops", "volunteer")).toBe("forbidden");
+    expect(decideAccess("/api/ai/announce", "volunteer")).toBe("forbidden");
+    expect(decideAccess("/api/ai/handover", "volunteer")).toBe("forbidden");
+  });
+
+  it("allows staff everywhere protected", () => {
+    expect(decideAccess("/ops", "staff")).toBe("allow");
+    expect(decideAccess("/ops/announcements", "staff")).toBe("allow");
+    expect(decideAccess("/volunteer", "staff")).toBe("allow");
+    expect(decideAccess("/api/ai/triage", "staff")).toBe("allow");
+  });
+
+  it("scopes volunteers to the hub and incident reporting", () => {
+    expect(decideAccess("/volunteer", "volunteer")).toBe("allow");
+    expect(decideAccess("/api/ai/triage", "volunteer")).toBe("allow");
+    expect(decideAccess("/api/incidents", "volunteer")).toBe("allow");
+  });
+
+  it("requires a session for protected APIs (401 shape)", () => {
+    expect(decideAccess("/api/ai/triage", null)).toBe("login-redirect");
+    expect(decideAccess("/api/ai/ask-ops", null)).toBe("login-redirect");
+  });
+});

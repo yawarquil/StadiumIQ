@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireRole } from "@/lib/auth/guard";
 import { z } from "zod";
 import { getProvider } from "@/lib/ai";
 import { announceResultSchema, mockAnnounce } from "@/lib/ai/announce";
@@ -18,6 +19,9 @@ const announceBodySchema = z.strictObject({
  * template engine, so ops always reviews a schema-valid result.
  */
 export async function POST(request: Request): Promise<NextResponse> {
+  const guard = await requireRole(request, ["staff"]);
+  if (guard.denied) return guard.denied;
+
   const { denied, identity } = enforceAiRateLimit(request);
   if (denied) return denied;
 

@@ -188,6 +188,9 @@ export const pt: Dictionary = {
     noEventsYet: "Os times ainda estão no túnel.",
     homeTeam: "Azul",
     awayTeam: "Dourado",
+    score: "{home} {homeScore}–{awayScore} {away}",
+    scoreboard: "Placar",
+    demoScenario: "Reproduzir cenário demo",
   },
   food: {
     title: "Comida e bebida",
@@ -210,6 +213,8 @@ export const pt: Dictionary = {
     removeItem: "Remover {item}",
     total: "Total",
     queueAtStand: "{count} pessoas na fila",
+    orderAnother: "Pedir outra coisa",
+    yourItems: "{count} itens",
   },
   ops: {
     dashboardTitle: "Centro de Comando de Operações",
@@ -273,6 +278,8 @@ export const pt: Dictionary = {
     reportHeading: "Registro do seu posto",
     queueNow: "Fila no seu portão",
     seeSomething: "Viu alguma coisa? Registre — as operações fazem a triagem de cada registro.",
+    gateStatus: "Status do portão",
+    recentReports: "Registros recentes do seu posto",
   },
   alerts: {
     feedTitle: "Feed de alertas",

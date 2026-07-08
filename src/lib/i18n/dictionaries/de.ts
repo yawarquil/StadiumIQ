@@ -188,6 +188,9 @@ export const de: Dictionary = {
     noEventsYet: "Die Mannschaften stehen noch im Tunnel.",
     homeTeam: "Blau",
     awayTeam: "Gold",
+    score: "{home} {homeScore}–{awayScore} {away}",
+    scoreboard: "Anzeigetafel",
+    demoScenario: "Demo-Szenario starten",
   },
   food: {
     title: "Essen & Trinken",
@@ -210,6 +213,8 @@ export const de: Dictionary = {
     removeItem: "{item} entfernen",
     total: "Gesamt",
     queueAtStand: "{count} Personen in der Warteschlange",
+    orderAnother: "Etwas anderes bestellen",
+    yourItems: "{count} Artikel",
   },
   ops: {
     dashboardTitle: "Betriebsleitzentrale",
@@ -274,6 +279,8 @@ export const de: Dictionary = {
     reportHeading: "Meldung von Ihrem Posten",
     queueNow: "Warteschlange an Ihrem Tor",
     seeSomething: "Etwas gesehen? Melden Sie es — der Betrieb prüft jede Meldung.",
+    gateStatus: "Tor-Status",
+    recentReports: "Aktuelle Meldungen von Ihrem Posten",
   },
   alerts: {
     feedTitle: "Warnungsübersicht",
