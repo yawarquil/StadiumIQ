@@ -38,7 +38,7 @@ export function FanShell({
           <Link href="/" className="text-lg font-black tracking-tight text-ink">
             {dict.common.appName}
           </Link>
-          <nav aria-label={dict.a11y.mainNavigation} className="flex items-center gap-1">
+          <nav aria-label={dict.a11y.mainNavigation} className="flex flex-wrap items-center gap-1">
             {links.map((link) => {
               const active = pathname === link.href;
               return (

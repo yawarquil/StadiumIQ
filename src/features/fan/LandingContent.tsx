@@ -53,7 +53,7 @@ export function LandingContent() {
         </article>
 
         <article className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-          <HeartHandshake size={22} aria-hidden="true" className="text-amber-600" />
+          <HeartHandshake size={22} aria-hidden="true" className="text-amber-700" />
           <h2 className="text-xl font-bold text-ink">{dict.landing.volunteerCardTitle}</h2>
           <p className="flex-1 text-sm leading-6 text-zinc-700">{dict.landing.volunteerCardBody}</p>
           <Link

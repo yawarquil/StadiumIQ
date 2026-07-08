@@ -18,7 +18,7 @@ export function ZoneDataTable() {
       <table className="w-full min-w-[28rem] border-collapse text-sm">
         <caption className="sr-only">{dict.a11y.stadiumMap}</caption>
         <thead>
-          <tr className="border-b border-edge text-left text-xs uppercase tracking-wider text-cloud-muted">
+          <tr className="border-b border-edge text-start text-xs uppercase tracking-wider text-cloud-muted">
             <th scope="col" className="py-2 pe-3 font-semibold">
               {dict.ops.zoneColumn}
             </th>

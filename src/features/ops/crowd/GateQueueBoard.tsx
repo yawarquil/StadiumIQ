@@ -27,7 +27,7 @@ export function GateQueueBoard() {
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">{dict.ops.gateQueueBoard}</caption>
             <thead>
-              <tr className="border-b border-edge bg-surface text-left text-xs uppercase tracking-wider text-cloud-muted">
+              <tr className="border-b border-edge bg-surface text-start text-xs uppercase tracking-wider text-cloud-muted">
                 <th scope="col" className="px-2.5 py-2 font-semibold">
                   {dict.ops.gateColumn}
                 </th>
