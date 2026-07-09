@@ -77,6 +77,13 @@ export function matchClockAt(minute: number): MatchClock {
 /** A (minute, value) point in a piecewise-linear occupancy curve. */
 export type Keyframe = readonly [minute: number, value: number];
 
+/** Linear interpolation of `minute` between two neighboring keyframes. */
+function valueBetween(previous: Keyframe, current: Keyframe, minute: number): number {
+  const span = current[0] - previous[0];
+  const progress = span === 0 ? 0 : (minute - previous[0]) / span;
+  return previous[1] + (current[1] - previous[1]) * progress;
+}
+
 /** Piecewise-linear interpolation over sorted keyframes, clamped at the ends. */
 export function interpolateKeyframes(frames: readonly Keyframe[], minute: number): number {
   if (frames.length === 0) return 0;
@@ -91,11 +98,7 @@ export function interpolateKeyframes(frames: readonly Keyframe[], minute: number
     const current = frames[i];
     /* v8 ignore next -- loop indices stay inside the array. */
     if (!previous || !current) break;
-    if (minute <= current[0]) {
-      const span = current[0] - previous[0];
-      const progress = span === 0 ? 0 : (minute - previous[0]) / span;
-      return previous[1] + (current[1] - previous[1]) * progress;
-    }
+    if (minute <= current[0]) return valueBetween(previous, current, minute);
   }
   /* v8 ignore next -- unreachable: minute < last keyframe is handled in the loop. */
   return last[1];

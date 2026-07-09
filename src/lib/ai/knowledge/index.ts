@@ -1,4 +1,5 @@
-import { LOCALES, type Locale } from "@/lib/i18n/types";
+import { mapLocales } from "@/lib/i18n/localeSchema";
+import { type Locale } from "@/lib/i18n/types";
 import { KB_ENTRIES_EN, type KbCategory } from "./entries";
 import { KB_TRANSLATIONS } from "./translations";
 
@@ -26,15 +27,16 @@ function composeEntries(): readonly KnowledgeEntry[] {
     if (!translations) {
       throw new Error(`knowledge base: entry ${base.id} has no translations`);
     }
-    const keywords = { en: base.keywords } as Record<Locale, readonly string[]>;
-    const answer = { en: base.answerEn } as Record<Locale, string>;
-    for (const locale of LOCALES) {
-      if (locale === "en") continue;
-      const translation = translations[locale];
-      keywords[locale] = translation.keywords;
-      answer[locale] = translation.answer;
-    }
-    return { id: base.id, category: base.category, keywords, answer };
+    return {
+      id: base.id,
+      category: base.category,
+      keywords: mapLocales((locale) =>
+        locale === "en" ? base.keywords : translations[locale].keywords,
+      ),
+      answer: mapLocales((locale) =>
+        locale === "en" ? base.answerEn : translations[locale].answer,
+      ),
+    };
   });
 }
 

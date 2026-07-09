@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { KeyRound, LogIn } from "lucide-react";
 import { postJson } from "@/lib/api/client";
+import { type Dictionary } from "@/lib/i18n";
 import { useI18n } from "@/components/i18n/LocaleProvider";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -17,6 +18,13 @@ const DEMO_ACCOUNTS = [
     labelKey: "volunteerDemo" as const,
   },
 ];
+
+/** Localized message for a failed login response, by HTTP status. */
+function loginErrorText(dict: Dictionary, status: number): string {
+  if (status === 429) return dict.auth.rateLimited;
+  if (status === 0) return dict.errors.genericBody;
+  return dict.auth.invalidCredentials;
+}
 
 /**
  * Staff/volunteer sign-in. The demo credentials are shown on purpose
@@ -43,9 +51,7 @@ export function LoginForm({ from }: { readonly from: string | null }) {
     });
     setBusy(false);
     if (!outcome.ok) {
-      if (outcome.status === 429) setError(dict.auth.rateLimited);
-      else if (outcome.status === 0) setError(dict.errors.genericBody);
-      else setError(dict.auth.invalidCredentials);
+      setError(loginErrorText(dict, outcome.status));
       return;
     }
     const fallback = outcome.data.role === "staff" ? "/ops" : "/volunteer";

@@ -31,7 +31,13 @@ function getClient(): GoogleGenAI | null {
   return client;
 }
 
-function toContents(context: ChatContext) {
+/** One conversation turn in Gemini's wire shape (parts stay mutable for the SDK). */
+interface GeminiTurn {
+  readonly role: "user" | "model";
+  readonly parts: { text: string }[];
+}
+
+function toContents(context: ChatContext): GeminiTurn[] {
   return [
     ...context.history.map((message) => ({
       role: message.role === "assistant" ? ("model" as const) : ("user" as const),
@@ -41,54 +47,69 @@ function toContents(context: ChatContext) {
   ];
 }
 
+/** Inputs for one non-streaming Gemini call. */
+interface GenerateTextOptions {
+  readonly contents: readonly GeminiTurn[];
+  readonly systemInstruction: string;
+  /** Set to "application/json" for structured tasks. */
+  readonly responseMimeType?: string;
+  readonly signal?: AbortSignal;
+}
+
+/**
+ * Run one generateContent call under the shared error mapping — missing key,
+ * abort, provider failure and empty output all become typed Results. Both
+ * chat() and generateStructured() sit on this single shell so failure
+ * semantics can never drift between them.
+ */
+async function generateText(options: GenerateTextOptions): Promise<Result<string>> {
+  const genai = getClient();
+  if (!genai) return err("provider", "GEMINI_API_KEY is not configured");
+  try {
+    const response = await genai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: [...options.contents],
+      config: {
+        systemInstruction: options.systemInstruction,
+        ...(options.responseMimeType !== undefined
+          ? { responseMimeType: options.responseMimeType }
+          : {}),
+        abortSignal: options.signal,
+      },
+    });
+    const text = response.text;
+    if (text === undefined || text.length === 0) return err("provider", "empty response");
+    return ok(text);
+  } catch (cause) {
+    if (options.signal?.aborted) return err("aborted", "request aborted");
+    return err("provider", cause instanceof Error ? cause.message : "gemini request failed");
+  }
+}
+
 /** Server-only Gemini implementation of LLMProvider (used when a key is set). */
 export const geminiProvider: LLMProvider = {
   name: "gemini",
 
-  async chat(context: ChatContext): Promise<Result<string>> {
-    const genai = getClient();
-    if (!genai) return err("provider", "GEMINI_API_KEY is not configured");
-    try {
-      const response = await genai.models.generateContent({
-        model: GEMINI_MODEL,
-        contents: toContents(context),
-        config: {
-          systemInstruction: context.systemPrompt ?? "",
-          abortSignal: context.signal,
-        },
-      });
-      const text = response.text;
-      if (text === undefined || text.length === 0) return err("provider", "empty response");
-      return ok(text);
-    } catch (cause) {
-      if (context.signal?.aborted) return err("aborted", "request aborted");
-      return err("provider", cause instanceof Error ? cause.message : "gemini request failed");
-    }
+  chat(context: ChatContext): Promise<Result<string>> {
+    return generateText({
+      contents: toContents(context),
+      systemInstruction: context.systemPrompt ?? "",
+      signal: context.signal,
+    });
   },
 
   async generateStructured(context: StructuredContext): Promise<Result<unknown>> {
-    const genai = getClient();
-    if (!genai) return err("provider", "GEMINI_API_KEY is not configured");
+    const generated = await generateText({
+      contents: [{ role: "user", parts: [{ text: wrapUserText(context.input) }] }],
+      systemInstruction: `You perform the task "${context.taskKind}" and reply with a single JSON object only — no prose, no markdown fences.`,
+      responseMimeType: "application/json",
+      signal: context.signal,
+    });
+    if (!generated.ok) return generated;
     try {
-      const response = await genai.models.generateContent({
-        model: GEMINI_MODEL,
-        contents: [{ role: "user", parts: [{ text: wrapUserText(context.input) }] }],
-        config: {
-          systemInstruction: `You perform the task "${context.taskKind}" and reply with a single JSON object only — no prose, no markdown fences.`,
-          responseMimeType: "application/json",
-          abortSignal: context.signal,
-        },
-      });
-      const text = response.text;
-      if (text === undefined) return err("provider", "empty response");
-      try {
-        return ok(JSON.parse(text));
-      } catch {
-        return err("parse", "gemini returned non-JSON output");
-      }
-    } catch (cause) {
-      if (context.signal?.aborted) return err("aborted", "request aborted");
-      return err("provider", cause instanceof Error ? cause.message : "gemini request failed");
+      return ok(JSON.parse(generated.value));
+    } catch {
+      return err("parse", "gemini returned non-JSON output");
     }
   },
 

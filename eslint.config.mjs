@@ -52,9 +52,11 @@ const eslintConfig = defineConfig([
       ],
       "no-console": ["error", { allow: ["warn", "error"] }],
       // Enforced complexity budget: functions stay small and flat, files stay
-      // focused. Locale/knowledge data modules are exempted from max-lines
-      // below -- they are declarative tables, not logic.
-      complexity: ["error", 12],
+      // focused. Tightened from 12 to 10 after the AI-layer dedup refactor —
+      // new code must clear the stricter bar. Locale/knowledge data modules
+      // are exempted from max-lines below -- they are declarative tables,
+      // not logic.
+      complexity: ["error", 10],
       "max-depth": ["error", 4],
       "max-params": ["error", 5],
       "max-nested-callbacks": ["error", 4],

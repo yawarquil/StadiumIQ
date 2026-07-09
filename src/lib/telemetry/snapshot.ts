@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type SimState } from "@/lib/simulation/engine";
+import { type TelemetrySnapshot } from "./types";
 import {
   allGateSnapshots,
   allZoneSnapshots,
@@ -90,6 +91,10 @@ export const telemetrySnapshotSchema = z.object({
       z.strictObject({
         id: z.string(),
         simMinute: z.number().int().nonnegative(),
+        // Deliberately inlined (not the shared localeStringRecord() factory):
+        // this schema ships in the client bundle for SSE validation, and the
+        // fan home sits at the edge of the 250 KB first-load budget
+        // (e2e/perf-measure.spec.ts). Server-side payloads use the factory.
         translations: z.strictObject({
           en: z.string(),
           es: z.string(),
@@ -104,9 +109,8 @@ export const telemetrySnapshotSchema = z.object({
 });
 
 // Types live in ./types (zod-free) so type-only consumers don't bundle zod.
-// Imported for local use and re-exported for convenience; the schema above
-// validates against these exact shapes.
-import { type TelemetrySnapshot } from "./types";
+// The schema above validates against those exact shapes; re-exported here
+// for convenience.
 export type { TelemetrySnapshot, TelemetryZone, TelemetryGate, TelemetryConcession } from "./types";
 
 /** Project engine state into the client-facing snapshot. */

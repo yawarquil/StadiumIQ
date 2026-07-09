@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { formatMessage } from "@/lib/i18n";
+import { localeStringRecord, mapLocales } from "@/lib/i18n/localeSchema";
 
 /**
  * PA Announcement Studio brain.
@@ -14,14 +16,7 @@ import { z } from "zod";
 
 /** Runtime guard for PA translation output before it can be broadcast. */
 export const announceResultSchema = z.strictObject({
-  translations: z.strictObject({
-    en: z.string().min(1),
-    es: z.string().min(1),
-    fr: z.string().min(1),
-    ar: z.string().min(1),
-    pt: z.string().min(1),
-    de: z.string().min(1),
-  }),
+  translations: localeStringRecord({ min: 1 }),
   toneCheck: z.strictObject({
     verdict: z.enum(["clear", "review"]),
     notes: z.array(z.string()),
@@ -33,19 +28,9 @@ export type AnnounceResult = z.infer<typeof announceResultSchema>;
 
 type Translations = AnnounceResult["translations"];
 
-function fill(template: Translations, slots: Readonly<Record<string, string>>): Translations {
-  const apply = (text: string): string =>
-    text.replace(/\{(\w+)\}/g, (match, key: string) =>
-      Object.hasOwn(slots, key) ? (slots[key] ?? match) : match,
-    );
-  return {
-    en: apply(template.en),
-    es: apply(template.es),
-    fr: apply(template.fr),
-    ar: apply(template.ar),
-    pt: apply(template.pt),
-    de: apply(template.de),
-  };
+/** Fill `{slot}` placeholders in every locale of an authored template. */
+function fillSlots(template: Translations, slots: Readonly<Record<string, string>>): Translations {
+  return mapLocales((locale) => formatMessage(template[locale], slots));
 }
 
 interface AnnouncementTemplate {
@@ -147,7 +132,7 @@ export function matchAnnouncementTemplate(
 
   return {
     templateId: template.id,
-    translations: fill(template.translations, { g: first, alt: second, n: minutes }),
+    translations: fillSlots(template.translations, { g: first, alt: second, n: minutes }),
   };
 }
 
@@ -184,7 +169,7 @@ export function mockAnnounce(text: string): AnnounceResult {
   }
   const tone = toneCheckFor(text);
   return {
-    translations: { en: text, es: text, fr: text, ar: text, pt: text, de: text },
+    translations: mapLocales(() => text),
     toneCheck: {
       verdict: "review",
       notes: [

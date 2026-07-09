@@ -1,9 +1,7 @@
-import { NextResponse } from "next/server";
-import { requireRole } from "@/lib/auth/guard";
+import { type NextResponse } from "next/server";
 import { z } from "zod";
 import { buildHandover } from "@/lib/ai/handover";
-import { enforceAiRateLimit, sessionCookieHeader } from "@/lib/ai/http";
-import { readJsonBody } from "@/lib/api/request";
+import { admitAiRequest, aiJsonResponse } from "@/lib/ai/http";
 import { LOCALES } from "@/lib/i18n/types";
 import { listIncidents } from "@/lib/incidents/store";
 import { getTelemetryHub } from "@/lib/telemetry/host";
@@ -16,21 +14,11 @@ const handoverBodySchema = z.strictObject({
 
 /** One-click shift-handover briefing over the last ~2 simulated hours. */
 export async function POST(request: Request): Promise<NextResponse> {
-  const guard = await requireRole(request, ["staff"]);
-  if (guard.denied) return guard.denied;
-
-  const { denied, identity } = enforceAiRateLimit(request);
-  if (denied) return denied;
-
-  const body = await readJsonBody(request, handoverBodySchema);
-  if (!body.ok) return body.error;
+  const gate = await admitAiRequest(request, ["staff"], handoverBodySchema);
+  if (gate.denied) return gate.denied;
 
   const hub = getTelemetryHub();
-  const briefing = buildHandover(hub.history(), listIncidents(), body.data.locale);
+  const briefing = buildHandover(hub.history(), listIncidents(), gate.data.locale);
 
-  const headers = new Headers();
-  if (identity.newSessionId !== null) {
-    headers.set("Set-Cookie", sessionCookieHeader(identity.newSessionId));
-  }
-  return NextResponse.json({ briefing }, { headers });
+  return aiJsonResponse(gate.identity, { briefing });
 }

@@ -2,20 +2,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { addAnnouncement } from "@/lib/announcements/store";
 import { requireRole } from "@/lib/auth/guard";
+import { localeStringRecord } from "@/lib/i18n/localeSchema";
 import { getTelemetryHub } from "@/lib/telemetry/host";
 import { readJsonBody } from "@/lib/api/request";
 
 export const dynamic = "force-dynamic";
 
 const broadcastBodySchema = z.strictObject({
-  translations: z.strictObject({
-    en: z.string().min(1).max(400),
-    es: z.string().min(1).max(400),
-    fr: z.string().min(1).max(400),
-    ar: z.string().min(1).max(400),
-    pt: z.string().min(1).max(400),
-    de: z.string().min(1).max(400),
-  }),
+  translations: localeStringRecord({ min: 1, max: 400 }),
 });
 
 /** Broadcast a reviewed announcement to every fan surface (staff only). */

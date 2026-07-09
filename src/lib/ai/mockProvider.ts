@@ -1,6 +1,6 @@
 import { getDictionary, formatMessage } from "@/lib/i18n";
 import { type Locale } from "@/lib/i18n/types";
-import { GATE_LETTERS, type GateId } from "@/lib/simulation/stadium";
+import { GATE_LETTERS, isGateId, type GateId } from "@/lib/simulation/stadium";
 import { type TelemetryGate, type TelemetrySnapshot } from "@/lib/telemetry/types";
 import { detectInjection, isPromptProbe } from "./guards";
 import { KNOWLEDGE_BASE } from "./knowledge";
@@ -70,6 +70,30 @@ function statusLabel(locale: Locale, status: TelemetryGate["status"]): string {
   return dict.common.statusCritical;
 }
 
+/** Wait answer for one explicitly-named gate; null when its stats don't resolve. */
+function answerNamedGate(
+  letter: string,
+  locale: Locale,
+  telemetry: TelemetrySnapshot,
+): string | null {
+  const gateId = `gate-${letter.toLowerCase()}`;
+  /* v8 ignore next -- the [a-h] capture group only produces real gate ids. */
+  if (!isGateId(gateId)) return null;
+  const stats = executeAiTool("getQueueStats", { gateId }, { telemetry });
+  if (!stats.ok || !Array.isArray(stats.value) || stats.value.length !== 1) return null;
+  const gate = stats.value[0] as {
+    queueLength: number;
+    predictedWaitMinutes: number;
+    status: TelemetryGate["status"];
+  };
+  return formatMessage(MOCK_TEMPLATES[locale].gateWait, {
+    gate: gateName(locale, gateId),
+    count: Math.round(gate.queueLength),
+    minutes: Math.round(gate.predictedWaitMinutes),
+    status: statusLabel(locale, gate.status),
+  });
+}
+
 /** Answer queue questions from live telemetry via the allowlisted tools. */
 function answerLiveIntent(
   text: string,
@@ -83,21 +107,8 @@ function answerLiveIntent(
   const gateMatch = GATE_REFERENCE.exec(text);
 
   if (gateMatch?.[1]) {
-    const gateId = `gate-${gateMatch[1].toLowerCase()}` as GateId;
-    const stats = executeAiTool("getQueueStats", { gateId }, { telemetry });
-    if (stats.ok && Array.isArray(stats.value) && stats.value.length === 1) {
-      const gate = stats.value[0] as {
-        queueLength: number;
-        predictedWaitMinutes: number;
-        status: TelemetryGate["status"];
-      };
-      return formatMessage(templates.gateWait, {
-        gate: gateName(locale, gateId),
-        count: Math.round(gate.queueLength),
-        minutes: Math.round(gate.predictedWaitMinutes),
-        status: statusLabel(locale, gate.status),
-      });
-    }
+    const named = answerNamedGate(gateMatch[1], locale, telemetry);
+    if (named !== null) return named;
   }
 
   const all = executeAiTool("getQueueStats", {}, { telemetry });

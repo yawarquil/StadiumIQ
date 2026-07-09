@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GATE_IDS, isZoneId } from "@/lib/simulation/stadium";
-import { type TelemetrySnapshot } from "@/lib/telemetry/types";
+import { type TelemetrySnapshot, type TelemetryZone } from "@/lib/telemetry/types";
 import { type StoredIncident } from "@/lib/incidents/store";
 import { err, ok, type Result } from "./provider";
 
@@ -24,24 +24,30 @@ const zoneArgs = z.strictObject({ zoneId: z.string() });
 const queueArgs = z.strictObject({ gateId: z.string().optional() });
 const incidentsArgs = z.strictObject({ limit: z.number().int().min(1).max(20).optional() });
 
+/** Resolve a zone id to its snapshot row — the shared front door for zone tools. */
+function findZone(zoneId: string, telemetry: TelemetrySnapshot): Result<TelemetryZone> {
+  if (!isZoneId(zoneId)) return err("invalid-args", `unknown zone ${zoneId}`);
+  const zone = telemetry.zones.find((candidate) => candidate.id === zoneId);
+  if (!zone) return err("invalid-args", `zone ${zoneId} missing from snapshot`);
+  return ok(zone);
+}
+
 function getZoneOccupancy(args: z.infer<typeof zoneArgs>, context: AiToolContext) {
-  const telemetry = context.telemetry;
-  if (!isZoneId(args.zoneId)) return err(`invalid-args` as const, `unknown zone ${args.zoneId}`);
-  const zone = telemetry.zones.find((candidate) => candidate.id === args.zoneId);
-  if (!zone) return err("invalid-args" as const, `zone ${args.zoneId} missing from snapshot`);
+  const zone = findZone(args.zoneId, context.telemetry);
+  if (!zone.ok) return zone;
   return ok({
-    zoneId: zone.id,
-    pct: zone.pct,
-    occupancy: zone.occupancy,
-    capacity: zone.capacity,
-    trend: zone.trend,
+    zoneId: zone.value.id,
+    pct: zone.value.pct,
+    occupancy: zone.value.occupancy,
+    capacity: zone.value.capacity,
+    trend: zone.value.trend,
   });
 }
 
 function getQueueStats(args: z.infer<typeof queueArgs>, context: AiToolContext) {
   const telemetry = context.telemetry;
   if (args.gateId !== undefined && !(GATE_IDS as readonly string[]).includes(args.gateId)) {
-    return err("invalid-args" as const, `unknown gate ${args.gateId}`);
+    return err("invalid-args", `unknown gate ${args.gateId}`);
   }
   const gates = telemetry.gates
     .filter((gate) => args.gateId === undefined || gate.id === args.gateId)
@@ -56,11 +62,9 @@ function getQueueStats(args: z.infer<typeof queueArgs>, context: AiToolContext) 
 }
 
 function getTrend(args: z.infer<typeof zoneArgs>, context: AiToolContext) {
-  const telemetry = context.telemetry;
-  if (!isZoneId(args.zoneId)) return err("invalid-args" as const, `unknown zone ${args.zoneId}`);
-  const zone = telemetry.zones.find((candidate) => candidate.id === args.zoneId);
-  if (!zone) return err("invalid-args" as const, `zone ${args.zoneId} missing from snapshot`);
-  return ok({ zoneId: zone.id, trend: zone.trend, pct: zone.pct });
+  const zone = findZone(args.zoneId, context.telemetry);
+  if (!zone.ok) return zone;
+  return ok({ zoneId: zone.value.id, trend: zone.value.trend, pct: zone.value.pct });
 }
 
 function getIncidents(args: z.infer<typeof incidentsArgs>, context: AiToolContext) {

@@ -195,6 +195,11 @@ export function isGateId(value: string): value is GateId {
   return (GATE_IDS as readonly string[]).includes(value);
 }
 
+/** Type guard for concourse ids (e.g. cross-route mitigation targets). */
+export function isConcourseId(value: string): value is ConcourseId {
+  return (CONCOURSE_IDS as readonly string[]).includes(value);
+}
+
 // ---------------------------------------------------------------------------
 // Concessions (24 stands — six archetypes per concourse quadrant)
 // ---------------------------------------------------------------------------

@@ -52,36 +52,38 @@ export function mitigationText(dict: Dictionary, suggestion: MitigationSuggestio
   }
 }
 
+/** The five node types whose name is a direction-filled dictionary template. */
+type DirectionalLabel = Extract<NodeLabel, { readonly direction: Direction }>;
+
+/** Shared renderer for direction-templated node names (this module ships in the client bundle, so it stays a lean switch). */
+function directionalNodeName(dict: Dictionary, label: DirectionalLabel): string {
+  const template =
+    label.type === "concourse"
+      ? dict.places.concourse
+      : label.type === "bowlEntry"
+        ? dict.places.bowl
+        : label.type === "accessibleSeating"
+          ? dict.places.accessibleSeating
+          : label.type === "restroom"
+            ? dict.places.restroom
+            : dict.places.firstAid;
+  return formatMessage(template, { direction: directionName(dict, label.direction) });
+}
+
 /** Human name for a nav-graph node label (fully localized). */
 export function navNodeName(dict: Dictionary, label: NodeLabel): string {
   switch (label.type) {
     case "gate":
       return formatMessage(dict.places.gate, { letter: label.letter });
-    case "concourse":
-      return formatMessage(dict.places.concourse, {
-        direction: directionName(dict, label.direction),
-      });
-    case "bowlEntry":
-      return formatMessage(dict.places.bowl, { direction: directionName(dict, label.direction) });
     case "section":
       return formatMessage(dict.places.section, { number: label.number });
-    case "accessibleSeating":
-      return formatMessage(dict.places.accessibleSeating, {
-        direction: directionName(dict, label.direction),
-      });
-    case "restroom":
-      return formatMessage(dict.places.restroom, {
-        direction: directionName(dict, label.direction),
-      });
     case "concession":
       return label.name;
-    case "firstAid":
-      return formatMessage(dict.places.firstAid, {
-        direction: directionName(dict, label.direction),
-      });
     case "prayer":
       return dict.places.prayerRoom;
     case "services":
       return formatMessage(dict.places.services, { letter: label.letter });
+    default:
+      return directionalNodeName(dict, label);
   }
 }

@@ -1,6 +1,5 @@
 import { formatMessage, getDictionary, type Dictionary } from "@/lib/i18n";
 import { type Locale } from "@/lib/i18n/types";
-import { type StoredIncident } from "@/lib/incidents/store";
 import { zoneDisplayName } from "@/lib/i18n/placeNames";
 import { MOCK_TEMPLATES } from "./mockTemplates";
 import { executeAiTool, type AiToolContext } from "./tools";
@@ -43,6 +42,14 @@ function listZones(locale: Locale, zones: readonly { id: string; pct: number }[]
   return zones.map((zone) => `${zoneDisplayName(dict, zone.id)} ${zone.pct}%`).join(" · ");
 }
 
+/** Chart bars for ranked zone rows, labeled in the operator's locale. */
+function zoneBars(
+  dict: Dictionary,
+  zones: readonly { readonly id: string; readonly pct: number }[],
+): AskOpsChart["bars"] {
+  return zones.map((zone) => ({ label: zoneDisplayName(dict, zone.id), value: zone.pct }));
+}
+
 /** Everything an intent handler needs: the raw + lowercased question, locale, live tools, and the locale's dictionary/templates. */
 interface AskOpsQuery {
   readonly question: string;
@@ -74,9 +81,7 @@ const answerThresholdScan: AskOpsIntent = ({ question, locale, context, dict, te
     }),
     chart: {
       title: `> ${threshold}%`,
-      bars: hot
-        .slice(0, 8)
-        .map((zone) => ({ label: zoneDisplayName(dict, zone.id), value: zone.pct })),
+      bars: zoneBars(dict, hot.slice(0, 8)),
     },
   };
 };
@@ -121,7 +126,7 @@ const answerBusiestZones: AskOpsIntent = ({ text, locale, context, dict, templat
     answer: formatMessage(templates.askBusiest, { list: listZones(locale, top) }),
     chart: {
       title: "%",
-      bars: top.map((zone) => ({ label: zoneDisplayName(dict, zone.id), value: zone.pct })),
+      bars: zoneBars(dict, top),
     },
   };
 };
@@ -197,5 +202,3 @@ export function buildAskOpsAnswer(
   }
   return { answer: query.templates.askFallback };
 }
-
-export type { StoredIncident };

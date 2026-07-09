@@ -2,6 +2,8 @@ import {
   CONCOURSE_IDS,
   GATE_IDS,
   ZONES,
+  isConcourseId,
+  isGateId,
   type ConcourseId,
   type GateId,
   type ZoneId,
@@ -59,12 +61,19 @@ function concourseOfGate(gateId: GateId): ConcourseId {
   return quadrant.concourse;
 }
 
-/** Quietest concourse other than the excluded one. */
-function calmestConcourse(snapshot: TelemetrySnapshot, exclude?: ConcourseId): ConcourseId {
-  let best: ConcourseId = CONCOURSE_IDS[0];
+/**
+ * The candidate zone with the lowest live occupancy — the shared argmin
+ * behind both overflow pickers. `fallback` wins only when `candidates` is
+ * empty (an already-excluded ring, never the normal case).
+ */
+function quietestOf<Id extends ZoneId>(
+  snapshot: TelemetrySnapshot,
+  candidates: readonly Id[],
+  fallback: Id,
+): Id {
+  let best = fallback;
   let bestPct = Number.POSITIVE_INFINITY;
-  for (const id of CONCOURSE_IDS) {
-    if (id === exclude) continue;
+  for (const id of candidates) {
     const pct = pctOf(snapshot, id);
     if (pct < bestPct) {
       bestPct = pct;
@@ -74,23 +83,22 @@ function calmestConcourse(snapshot: TelemetrySnapshot, exclude?: ConcourseId): C
   return best;
 }
 
+/** Quietest concourse other than the excluded one. */
+function calmestConcourse(snapshot: TelemetrySnapshot, exclude?: ConcourseId): ConcourseId {
+  const candidates = CONCOURSE_IDS.filter((id) => id !== exclude);
+  return quietestOf(snapshot, candidates, CONCOURSE_IDS[0]);
+}
+
 /** Ring-adjacent overflow gate with the lowest plaza occupancy. */
 function quietestNearbyGate(snapshot: TelemetrySnapshot, gateId: GateId): GateId {
   const index = GATE_IDS.indexOf(gateId);
-  const offsets = [1, -1, 2, -2];
-  let best: GateId = gateId;
-  let bestPct = Number.POSITIVE_INFINITY;
-  for (const offset of offsets) {
+  const candidates: GateId[] = [];
+  for (const offset of [1, -1, 2, -2]) {
     const candidate = GATE_IDS[(index + offset + GATE_IDS.length) % GATE_IDS.length];
     /* v8 ignore next -- modular index stays inside the fixed-length array. */
-    if (!candidate) continue;
-    const pct = pctOf(snapshot, candidate);
-    if (pct < bestPct) {
-      bestPct = pct;
-      best = candidate;
-    }
+    if (candidate) candidates.push(candidate);
   }
-  return best;
+  return quietestOf(snapshot, candidates, gateId);
 }
 
 /** Produce a structured mitigation suggestion for an over-threshold zone. */
@@ -101,10 +109,11 @@ export function suggestMitigation(
   const zone = ZONES[zoneId];
   const pct = pctOf(snapshot, zoneId);
 
-  if (zone.kind === "gate") {
-    const gateId = zoneId as GateId;
-    const overflowGateId = quietestNearbyGate(snapshot, gateId);
-    const viaConcourseId = calmestConcourse(snapshot, concourseOfGate(gateId));
+  // Proof-carrying narrowing: the type guards replace `zone.kind` + `as`
+  // casts, so each branch's id type is verified, not asserted.
+  if (isGateId(zoneId)) {
+    const overflowGateId = quietestNearbyGate(snapshot, zoneId);
+    const viaConcourseId = calmestConcourse(snapshot, concourseOfGate(zoneId));
     const excessPeople = Math.max(0, ((pct - 70) / 100) * zone.capacity);
     const overflowThroughput =
       snapshot.gates.find((gate) => gate.id === overflowGateId)?.throughputPerMin ?? 55;
@@ -117,11 +126,11 @@ export function suggestMitigation(
     };
   }
 
-  if (zone.kind === "concourse") {
+  if (isConcourseId(zoneId)) {
     return {
       kind: "cross-route",
       zoneId,
-      viaConcourseId: calmestConcourse(snapshot, zoneId as ConcourseId),
+      viaConcourseId: calmestConcourse(snapshot, zoneId),
       estReliefMinutes: clampMinutes((pct - 55) / 3, 3, 30),
     };
   }

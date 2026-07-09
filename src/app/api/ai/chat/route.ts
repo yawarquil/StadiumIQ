@@ -1,18 +1,18 @@
 import { z } from "zod";
 import { getProvider } from "@/lib/ai";
 import { getSharedAiCache, makeCacheKey } from "@/lib/ai/cache";
+import { chunkWords } from "@/lib/ai/chunkText";
 import { detectInjection, isPromptProbe, sanitizeUserText } from "@/lib/ai/guards";
 import { getClientIdentity, sessionCookieHeader } from "@/lib/ai/http";
 import { MOCK_TEMPLATES } from "@/lib/ai/mockTemplates";
 import { buildConciergeSystemPrompt } from "@/lib/ai/prompts";
-import { guardedStream } from "@/lib/ai/streaming";
 import { type ChatContext } from "@/lib/ai/provider";
+import { guardedStream } from "@/lib/ai/streaming";
+import { jsonError, rateLimited, readJsonBody } from "@/lib/api/request";
 import { env } from "@/lib/env";
-import { LOCALES } from "@/lib/i18n/types";
+import { LOCALES, type Locale } from "@/lib/i18n/types";
 import { getAiRateLimiter } from "@/lib/rateLimit";
 import { getTelemetryHub } from "@/lib/telemetry/host";
-import { chunkWords } from "@/lib/ai/chunkText";
-import { jsonError, rateLimited, readJsonBody } from "@/lib/api/request";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +30,80 @@ const chatBodySchema = z.strictObject({
     .max(12)
     .default([]),
 });
+
+/** Minimal SSE sink: JSON events out, close once, swallow client disconnects. */
+interface SseWriter {
+  readonly send: (event: Record<string, unknown>) => void;
+  readonly finish: () => void;
+}
+
+function createSseWriter(controller: ReadableStreamDefaultController<Uint8Array>): SseWriter {
+  const encoder = new TextEncoder();
+  return {
+    send(event) {
+      try {
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+      } catch {
+        // Client disconnected mid-stream.
+      }
+    },
+    finish() {
+      try {
+        controller.close();
+      } catch {
+        // Already closed.
+      }
+    },
+  };
+}
+
+/** Emit pre-computed chunks (guard refusals, cache replays) and close. */
+function replayAndClose(writer: SseWriter, chunks: Iterable<string>): void {
+  for (const text of chunks) {
+    writer.send({ type: "chunk", text });
+  }
+  writer.send({ type: "done" });
+  writer.finish();
+}
+
+/** Injection/probe refusal for this text, served without touching any provider. */
+function guardRefusalFor(text: string, locale: Locale): string | null {
+  if (detectInjection(text).flagged) return MOCK_TEMPLATES[locale].refusal;
+  if (isPromptProbe(text)) return MOCK_TEMPLATES[locale].promptProbe;
+  return null;
+}
+
+/**
+ * Stream the provider's answer under the timeout/retry guard, filling the
+ * cache only on clean completion so failed streams are never replayed.
+ */
+async function streamProviderAnswer(
+  writer: SseWriter,
+  context: ChatContext,
+  cacheKey: string,
+): Promise<void> {
+  let fullText = "";
+  let errored = false;
+  for await (const event of guardedStream(() => getProvider().stream(context), {
+    timeoutMs: 15_000,
+    maxAttempts: 2,
+    retryDelayMs: 750,
+    signal: context.signal,
+  })) {
+    if (event.type === "chunk") {
+      fullText += event.text;
+    } else {
+      errored = true;
+    }
+    writer.send(event);
+  }
+
+  if (!errored && fullText.length > 0) {
+    getSharedAiCache().set(cacheKey, fullText);
+    writer.send({ type: "done" });
+  }
+  writer.finish();
+}
 
 /**
  * Streaming concierge chat.
@@ -55,7 +129,6 @@ export async function POST(request: Request): Promise<Response> {
   const cache = getSharedAiCache();
   const cacheKey = makeCacheKey(sanitized, locale, telemetry.dataVersion);
 
-  const encoder = new TextEncoder();
   const headers = new Headers({
     "Content-Type": "text/event-stream",
     "Cache-Control": "no-cache, no-transform",
@@ -67,32 +140,12 @@ export async function POST(request: Request): Promise<Response> {
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (event: Record<string, unknown>): void => {
-        try {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
-        } catch {
-          // Client disconnected mid-stream.
-        }
-      };
-      const finish = (): void => {
-        try {
-          controller.close();
-        } catch {
-          // Already closed.
-        }
-      };
+      const writer = createSseWriter(controller);
 
       // Guard refusals are served without touching any provider.
-      if (detectInjection(sanitized).flagged) {
-        send({ type: "chunk", text: MOCK_TEMPLATES[locale].refusal });
-        send({ type: "done" });
-        finish();
-        return;
-      }
-      if (isPromptProbe(sanitized)) {
-        send({ type: "chunk", text: MOCK_TEMPLATES[locale].promptProbe });
-        send({ type: "done" });
-        finish();
+      const refusal = guardRefusalFor(sanitized, locale);
+      if (refusal !== null) {
+        replayAndClose(writer, [refusal]);
         return;
       }
 
@@ -101,15 +154,10 @@ export async function POST(request: Request): Promise<Response> {
         console.warn(`[ai-cache] ${cached === undefined ? "miss" : "hit"} ${cacheKey}`);
       }
       if (cached !== undefined) {
-        for (const chunk of chunkWords(cached, 6)) {
-          send({ type: "chunk", text: chunk });
-        }
-        send({ type: "done" });
-        finish();
+        replayAndClose(writer, chunkWords(cached, 6));
         return;
       }
 
-      const provider = getProvider();
       const context: ChatContext = {
         locale,
         userText: sanitized,
@@ -118,29 +166,7 @@ export async function POST(request: Request): Promise<Response> {
         systemPrompt: buildConciergeSystemPrompt(locale),
         signal: request.signal,
       };
-
-      let fullText = "";
-      let errored = false;
-      for await (const event of guardedStream(() => provider.stream(context), {
-        timeoutMs: 15_000,
-        maxAttempts: 2,
-        retryDelayMs: 750,
-        signal: request.signal,
-      })) {
-        if (event.type === "chunk") {
-          fullText += event.text;
-          send(event);
-        } else {
-          errored = true;
-          send(event);
-        }
-      }
-
-      if (!errored && fullText.length > 0) {
-        cache.set(cacheKey, fullText);
-        send({ type: "done" });
-      }
-      finish();
+      await streamProviderAnswer(writer, context, cacheKey);
     },
   });
 
