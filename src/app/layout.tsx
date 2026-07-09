@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Archivo, Noto_Sans_Arabic } from "next/font/google";
 import { type ReactNode } from "react";
 import { AppProviders } from "./AppProviders";
@@ -22,14 +22,42 @@ const notoSansArabic = Noto_Sans_Arabic({
   preload: false,
 });
 
-/** Site-wide metadata and title template. */
+/**
+ * Site-wide metadata: title template, description and social cards. Icons
+ * (favicon.ico, icon.svg, apple-icon.png) are file-convention siblings in
+ * this directory and linked by Next automatically. `metadataBase` points at
+ * the canonical demo deployment and is only used to absolutize card URLs.
+ */
 export const metadata: Metadata = {
+  metadataBase: new URL("https://stadium-iq-delta.vercel.app"),
   title: {
     default: "StadiumIQ — Smart Stadium & Tournament Operations",
     template: "%s · StadiumIQ",
   },
   description:
     "AI nerve center for the FIFA World Cup 2026 Final at MetLife Stadium: dynamic crowd management, smart indoor navigation, real-time decision support and multilingual assistance. All telemetry is a deterministic simulation.",
+  openGraph: {
+    title: "StadiumIQ — Smart Stadium & Tournament Operations",
+    description:
+      "Live crowd heatmap, congestion-aware routing, AI incident triage and a six-language concierge for the FIFA World Cup 2026 Final — deterministic simulated telemetry, zero-config GenAI.",
+    url: "/",
+    siteName: "StadiumIQ",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "StadiumIQ — Smart Stadium & Tournament Operations",
+    description:
+      "AI nerve center for the FIFA World Cup 2026 Final — crowd ops, navigation, triage and multilingual assistance on simulated telemetry.",
+  },
+};
+
+/** Browser chrome color follows the active theme (broadcast night / day). */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eef2f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#060a12" },
+  ],
 };
 
 /** Root layout mounting fonts and the app providers. */

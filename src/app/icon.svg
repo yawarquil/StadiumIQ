@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- StadiumIQ mark: the stadium plan's four quadrant arcs with gaps at the
+       diagonal gates (echoing src/lib/mapGeometry.ts) around a live-telemetry
+       pulse - electric cyan + broadcast gold on night navy. -->
+  <rect width="512" height="512" rx="104" fill="#060a12"/>
+  <g stroke="#22d3ee" stroke-width="48" fill="none">
+    <path d="M 351.1 142.6 A 148 148 0 0 0 160.9 142.6"/>
+    <path d="M 369.4 351.1 A 148 148 0 0 0 369.4 160.9"/>
+    <path d="M 160.9 369.4 A 148 148 0 0 0 351.1 369.4"/>
+    <path d="M 142.6 160.9 A 148 148 0 0 0 142.6 351.1"/>
+  </g>
+  <circle cx="256" cy="256" r="56" fill="#f5c518"/>
+</svg>
