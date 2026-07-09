@@ -16,14 +16,14 @@ Everything runs against the **MockProvider** — deterministic and network-free 
 
 | Scope                   | Threshold                      | Measured                                                     |
 | ----------------------- | ------------------------------ | ------------------------------------------------------------ |
-| Global (`src/lib/**`)   | 80% lines/branches/funcs/stmts | **97.6% stmts · 89.6% branches · 98.7% funcs · 98.7% lines** |
+| Global (`src/lib/**`)   | 80% lines/branches/funcs/stmts | **98.4% stmts · 90.7% branches · 99.6% funcs · 99.4% lines** |
 | `src/lib/simulation/**` | 95% lines, 90% branches        | 100% lines · 98% branches                                    |
 | `src/lib/nav/**`        | 95% lines, 90% branches        | 99% lines · 96% branches                                     |
 | `src/lib/ai/guards.ts`  | 95% lines, 90% branches        | 100% lines                                                   |
 
 `src/lib/ai/geminiProvider.ts` is excluded from coverage (it requires a live API key); every functional path is covered through the interface-identical MockProvider. UI feature folders are exercised by the component and e2e layers rather than counted in the `src/lib` coverage gate.
 
-Totals at last run: **315 unit/component tests across 42 files**, **35 Playwright e2e tests**.
+Totals at last run: **401 unit/component tests across 49 files**, **62 Playwright e2e tests**.
 
 ## The four brief-mandated e2e journeys
 
