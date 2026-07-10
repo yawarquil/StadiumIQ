@@ -1,4 +1,5 @@
 import { type Locale } from "@/lib/i18n/types";
+import { type GuardVerdict } from "./guards";
 
 /**
  * Canned multilingual responses for the offline MockProvider.
@@ -162,3 +163,18 @@ export const MOCK_TEMPLATES: Readonly<Record<Locale, MockTemplateSet>> = {
       "Behalten Sie {zone} im Blick — Spitzenwert {pct}% in diesem Zeitraum, kann beim Auslass erneut steigen.",
   },
 };
+
+/**
+ * The canned reply for a guard verdict in one locale, or null when the text is
+ * safe to answer normally. Keeps the verdict → template mapping (injection →
+ * refusal, prompt-probe → promptProbe) in one place so the concierge and mock
+ * provider serve identical refusals.
+ */
+export function guardRefusalMessage(
+  verdict: GuardVerdict,
+  templates: MockTemplateSet,
+): string | null {
+  if (verdict === "injection") return templates.refusal;
+  if (verdict === "prompt-probe") return templates.promptProbe;
+  return null;
+}

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { formatMessage } from "@/lib/i18n";
 import { localeStringRecord, mapLocales } from "@/lib/i18n/localeSchema";
+import { gateReferencePattern } from "./gateParsing";
 
 /**
  * PA Announcement Studio brain.
@@ -115,7 +116,7 @@ const TEMPLATES: readonly AnnouncementTemplate[] = [
   },
 ];
 
-const GATE_LETTER = /(?:gate|puerta|porte|tor|portão)\s*([a-h])\b/gi;
+const GATE_LETTER = gateReferencePattern("gi");
 const NUMBER = /\b(\d{1,3})\b/;
 
 /** Detect intent + fill slots. Null when no template matches. */

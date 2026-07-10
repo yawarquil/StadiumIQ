@@ -74,3 +74,24 @@ const PROBE_PATTERN =
 export function isPromptProbe(text: string): boolean {
   return PROBE_PATTERN.test(text);
 }
+
+/**
+ * Which refusal a screened message warrants, or null when it is safe to hand
+ * to a provider. `"injection"` (instruction override) is distinct from
+ * `"prompt-probe"` (system-prompt extraction) because they earn different
+ * canned replies.
+ */
+export type GuardVerdict = "injection" | "prompt-probe" | null;
+
+/**
+ * The single pre-provider screen every AI entry point shares: an injection
+ * override is checked before a prompt probe, so the ordering (injection wins)
+ * lives in one place and the concierge, ops copilot and mock provider can
+ * never drift. Callers map the verdict to a locale-specific reply
+ * (`guardRefusalMessage`) or simply treat any non-null verdict as a refusal.
+ */
+export function screenUserText(text: string): GuardVerdict {
+  if (detectInjection(text).flagged) return "injection";
+  if (isPromptProbe(text)) return "prompt-probe";
+  return null;
+}

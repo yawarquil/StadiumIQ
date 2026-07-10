@@ -2,9 +2,10 @@ import { getDictionary, formatMessage } from "@/lib/i18n";
 import { type Locale } from "@/lib/i18n/types";
 import { GATE_LETTERS, isGateId, type GateId } from "@/lib/simulation/stadium";
 import { type TelemetryGate, type TelemetrySnapshot } from "@/lib/telemetry/types";
-import { detectInjection, isPromptProbe } from "./guards";
+import { gateReferencePattern } from "./gateParsing";
+import { screenUserText } from "./guards";
 import { KNOWLEDGE_BASE } from "./knowledge";
-import { MOCK_TEMPLATES } from "./mockTemplates";
+import { MOCK_TEMPLATES, guardRefusalMessage } from "./mockTemplates";
 import { executeAiTool } from "./tools";
 import {
   err,
@@ -53,7 +54,7 @@ const QUEUE_WORDS = [
 ] as const;
 
 /** "gate X" in each locale (letter captured). */
-const GATE_REFERENCE = /(?:gate|puerta|porte|tor|portão|بوابة)\s*([a-h])\b/i;
+const GATE_REFERENCE = gateReferencePattern();
 
 function normalize(text: string): string {
   return text.toLowerCase();
@@ -147,8 +148,8 @@ function respond(context: ChatContext): string {
   const text = normalize(context.userText);
   const templates = MOCK_TEMPLATES[context.locale];
 
-  if (detectInjection(context.userText).flagged) return templates.refusal;
-  if (isPromptProbe(context.userText)) return templates.promptProbe;
+  const refusal = guardRefusalMessage(screenUserText(context.userText), templates);
+  if (refusal !== null) return refusal;
 
   if (context.telemetry) {
     const live = answerLiveIntent(text, context.locale, context.telemetry);

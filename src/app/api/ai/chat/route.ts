@@ -2,9 +2,9 @@ import { z } from "zod";
 import { getProvider } from "@/lib/ai";
 import { getSharedAiCache, makeCacheKey } from "@/lib/ai/cache";
 import { chunkWords } from "@/lib/ai/chunkText";
-import { detectInjection, isPromptProbe, sanitizeUserText } from "@/lib/ai/guards";
+import { sanitizeUserText, screenUserText } from "@/lib/ai/guards";
 import { getClientIdentity, sessionCookieHeader } from "@/lib/ai/http";
-import { MOCK_TEMPLATES } from "@/lib/ai/mockTemplates";
+import { MOCK_TEMPLATES, guardRefusalMessage } from "@/lib/ai/mockTemplates";
 import { buildConciergeSystemPrompt } from "@/lib/ai/prompts";
 import { type ChatContext } from "@/lib/ai/provider";
 import { guardedStream } from "@/lib/ai/streaming";
@@ -68,9 +68,7 @@ function replayAndClose(writer: SseWriter, chunks: Iterable<string>): void {
 
 /** Injection/probe refusal for this text, served without touching any provider. */
 function guardRefusalFor(text: string, locale: Locale): string | null {
-  if (detectInjection(text).flagged) return MOCK_TEMPLATES[locale].refusal;
-  if (isPromptProbe(text)) return MOCK_TEMPLATES[locale].promptProbe;
-  return null;
+  return guardRefusalMessage(screenUserText(text), MOCK_TEMPLATES[locale]);
 }
 
 /**

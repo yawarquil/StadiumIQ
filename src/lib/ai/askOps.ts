@@ -37,6 +37,11 @@ function zonesFromTool(context: AiToolContext): readonly { id: string; pct: numb
   return context.telemetry.zones.map((zone) => ({ id: zone.id, pct: zone.pct }));
 }
 
+/** Live zones ranked most- to least-occupied — the shared ordering behind the threshold and busiest scans. */
+function zonesByPctDesc(context: AiToolContext): { id: string; pct: number }[] {
+  return [...zonesFromTool(context)].sort((a, b) => b.pct - a.pct);
+}
+
 function listZones(locale: Locale, zones: readonly { id: string; pct: number }[]): string {
   const dict = getDictionary(locale);
   return zones.map((zone) => `${zoneDisplayName(dict, zone.id)} ${zone.pct}%`).join(" · ");
@@ -68,9 +73,7 @@ const answerThresholdScan: AskOpsIntent = ({ question, locale, context, dict, te
   const overMatch = OVER_PATTERN.exec(question);
   if (!overMatch) return null;
   const threshold = Number(overMatch[1] ?? overMatch[2] ?? 80);
-  const hot = zonesFromTool(context)
-    .filter((zone) => zone.pct >= threshold)
-    .sort((a, b) => b.pct - a.pct);
+  const hot = zonesByPctDesc(context).filter((zone) => zone.pct >= threshold);
   if (hot.length === 0) {
     return { answer: formatMessage(templates.askNoneOver, { pct: threshold }) };
   }
@@ -121,7 +124,7 @@ const answerConcessionCompare: AskOpsIntent = ({ text, context, dict, templates 
 /** "What's busiest right now?" — top zones by occupancy. */
 const answerBusiestZones: AskOpsIntent = ({ text, locale, context, dict, templates }) => {
   if (!BUSIEST_PATTERN.test(text)) return null;
-  const top = [...zonesFromTool(context)].sort((a, b) => b.pct - a.pct).slice(0, 5);
+  const top = zonesByPctDesc(context).slice(0, 5);
   return {
     answer: formatMessage(templates.askBusiest, { list: listZones(locale, top) }),
     chart: {

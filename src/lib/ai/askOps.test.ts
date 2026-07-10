@@ -151,6 +151,15 @@ describe("announce pipeline", () => {
     expect(result.translations.es).toBe(result.translations.en);
     expect(result.toneCheck.notes.join(" ")).toContain("Offline demo mode");
   });
+
+  it("reads Arabic gate references via the shared parser", () => {
+    // Regression guard for the shared gate parser: the PA studio previously
+    // omitted بوابة, so an Arabic gate reference silently defaulted to Gate C.
+    const matched = matchAnnouncementTemplate("Congested — avoid البوابة A, use البوابة B.");
+    expect(matched?.templateId).toBe("gate-congestion");
+    expect(matched?.translations.en).toContain("Gate A");
+    expect(matched?.translations.en).toContain("Gate B");
+  });
 });
 
 describe("server stores", () => {
